@@ -59,7 +59,10 @@ def main() -> int:
         return 0
 
     print(f"OfferLens Score : {result['score']}/100 ({result['verdict']})")
-    print(f"Guaranteed Base : INR {result['compensation']['guaranteedMonthly']}/mo | Floor: INR {result['compensation']['effectiveHourlyFloor']}/hr")
+    print(f"Guaranteed Base : INR {result['compensation']['guaranteedMonthly']}/mo | Floor: INR {result['compensation']['effectiveHourlyFloor']}/hr | Pay Illusion: {result['compensation']['illusionGapPct']}%")
+    print("\n5-Axis Telemetry:")
+    for ax in result["axes"]:
+        print(f"  - {ax['label']:22s}: {ax['score']:3d}/100 [{ax['tier']}]")
     if result["contradictions"]:
         print("\nContradictions:")
         for c in result["contradictions"]:
