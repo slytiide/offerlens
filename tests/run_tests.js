@@ -16,6 +16,7 @@ function testFeeTrapRejected() {
   assert(res.contradictions.some((c) => c.id === "CONTRA_FREE_VS_FEE"));
   assert(res.contradictions.some((c) => c.id === "CONTRA_FIXED_VS_VARIABLE"));
   assert.strictEqual(res.compensation.guaranteedMonthly, 0);
+  assert.strictEqual(res.compensation.illusionGapPct, 100);
 }
 
 function testPrivacyContradictionRejected() {
@@ -32,6 +33,8 @@ function testPrivacyContradictionRejected() {
   assert(res.contradictions.some((c) => c.id === "CONTRA_LOCAL_VS_CLOUD"));
   assert(res.risks.some((r) => r.id === "PRIVACY_CREDENTIAL_HARVEST"));
   assert(res.risks.some((r) => r.id === "LEGAL_FOREIGN_INDEMNITY"));
+  const privacyAxis = res.axes.find((a) => a.key === "privacySovereignty");
+  assert(privacyAxis && privacyAxis.score < 20, "Privacy axis must collapse on credential + key escrow trap");
 }
 
 function testColdCallSalesBaitAndSchedule() {
@@ -42,13 +45,18 @@ function testColdCallSalesBaitAndSchedule() {
     hoursPerWeek: 24,
     stipendVariableOnly: false,
     pitchText: "Flexible Product Management & Data Analytics role.",
-    termsText: "Mandatory daily login Monday to Saturday 3 PM to 7 PM IST running cold calling and booking 12 meetings per month."
+    termsText: "Mandatory daily login Monday to Saturday 3 PM to 7 PM IST. Months 2-3 pay ₹15,000/month while running cold calling and booking 12 meetings per month."
   });
   assert(res.verdict !== "SOLID — WORTH PROCEEDING");
   assert(res.risks.some((r) => r.id === "LABOR_COLD_CALL_BAIT"));
   assert(res.risks.some((r) => r.id === "SCHEDULE_HEAVY_LOCKIN"));
   assert(res.compensation.effectiveHourlyFloor < 60);
   assert.strictEqual(res.compensation.roiWarning, true);
+  assert.strictEqual(res.guardrails.some((g) => g.id === "GR_HOURLY_FLOOR" && !g.passed), true);
+  assert(res.guardrails.some((g) => g.id === "GR_WEEKLY_CAP" && !g.passed));
+  assert(res.guardrails.some((g) => g.id === "GR_COLLEGE_WINDOW" && !g.passed));
+  const feeAxis = res.axes.find((a) => a.key === "feeIntegrity");
+  assert.strictEqual(feeAxis.score, 100, "Employer paying stipend ('pay ₹15,000') must never trigger fee trap");
 }
 
 function testCleanZeroFeeOfferPasses() {
@@ -65,7 +73,33 @@ function testCleanZeroFeeOfferPasses() {
   assert(res.score >= 95);
   assert.strictEqual(res.risks.length, 0);
   assert.strictEqual(res.contradictions.length, 0);
-  assert(res.positives.length >= 3);
+  assert.strictEqual(res.compensation.illusionGapPct, 0);
+  assert.strictEqual(res.summaryStats.guardrailsFailed, 0);
+  assert(res.axes.every((a) => a.score === 100));
+}
+
+function testCustomGuardrailsDetectRoiBreach() {
+  const res = analyzer.analyzeOffer({
+    title: "Low Stipend Part-Time",
+    stipendMin: 6000,
+    stipendMax: 6000,
+    hoursPerWeek: 15,
+    stipendVariableOnly: false,
+    termsText: "Fixed monthly stipend of ₹6,000/month paid on the 1st. Asynchronous schedule.",
+    guardrails: { targetHourly: 150, maxHoursPerWeek: 15, blockDaytime: true }
+  });
+  assert(res.guardrails.some((g) => g.id === "GR_HOURLY_FLOOR" && !g.passed), "₹92.3/hr must breach ₹150/hr guardrail");
+  assert.strictEqual(res.compensation.roiWarning, true);
+}
+
+function testRedlineAmendmentsGenerated() {
+  const res = analyzer.analyzeOffer({
+    title: "Cloud Eval",
+    pitchText: "100% local",
+    termsText: "Data is uploaded to external servers with no automatic deletion after uninstall."
+  });
+  assert(res.redlines.length >= 2);
+  assert(res.drafts.redline.includes("AMEND ->"));
 }
 
 function testHighlightSpansNonOverlappingAndExact() {
@@ -83,6 +117,7 @@ function testHighlightSpansNonOverlappingAndExact() {
 function testEmptyInputsSafe() {
   const res = analyzer.analyzeOffer({});
   assert.strictEqual(res.score, 100);
+  assert.strictEqual(res.axes.length, 5);
   assert.strictEqual(res.risks.length, 0);
   assert.strictEqual(res.highlights.length, 0);
 }
@@ -92,8 +127,10 @@ function testEmptyInputsSafe() {
   testPrivacyContradictionRejected,
   testColdCallSalesBaitAndSchedule,
   testCleanZeroFeeOfferPasses,
+  testCustomGuardrailsDetectRoiBreach,
+  testRedlineAmendmentsGenerated,
   testHighlightSpansNonOverlappingAndExact,
   testEmptyInputsSafe
 ].forEach((fn) => fn());
 
-console.log("ALL 6 OFFERLENS REGRESSION SUITES PASSED");
+console.log("ALL 8 OFFERLENS REGRESSION SUITES PASSED");
