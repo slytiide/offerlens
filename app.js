@@ -57,6 +57,21 @@
     }
   };
 
+  var SIMPLE_AXIS_LABELS = {
+    feeIntegrity: { ok: "No fees or deposits", bad: "Charges a fee or deposit" },
+    privacySovereignty: { ok: "Respects your privacy", bad: "Over-reaches on data or keys" },
+    payReality: { ok: "Clear guaranteed pay", bad: "Uncertain or low pay floor" },
+    roleAuthenticity: { ok: "Matches the job title", bad: "Turns into cold-calling" },
+    legalSchedule: { ok: "Fair terms & hours", bad: "Heavy legal or time lock-in" }
+  };
+
+  var SEV_HUMAN = {
+    CRITICAL: "Major catch",
+    HIGH: "High risk",
+    MEDIUM: "Worth checking",
+    SAFE: "Good sign"
+  };
+
   var els = {
     roleTitle: document.getElementById("roleTitle"),
     stipendMin: document.getElementById("stipendMin"),
@@ -66,8 +81,13 @@
     grHourly: document.getElementById("grHourly"),
     grHours: document.getElementById("grHours"),
     grDaytime: document.getElementById("grDaytime"),
+    prefsToggleBtn: document.getElementById("prefsToggleBtn"),
+    prefsDrawer: document.getElementById("prefsDrawer"),
     profileSemesterBtn: document.getElementById("profileSemesterBtn"),
     profileBreakBtn: document.getElementById("profileBreakBtn"),
+    pasteOwnBtn: document.getElementById("pasteOwnBtn"),
+    displayRole: document.getElementById("displayRole"),
+    displayScheduleSummary: document.getElementById("displayScheduleSummary"),
     pitchInput: document.getElementById("pitchInput"),
     termsInput: document.getElementById("termsInput"),
     pitchPreview: document.getElementById("pitchPreview"),
@@ -75,12 +95,11 @@
     charStats: document.getElementById("charStats"),
     scoreNum: document.getElementById("scoreNum"),
     verdictBadge: document.getElementById("verdictBadge"),
+    verdictHeadline: document.getElementById("verdictHeadline"),
     kpiGuaranteed: document.getElementById("kpiGuaranteed"),
     kpiHourly: document.getElementById("kpiHourly"),
     kpiIllusion: document.getElementById("kpiIllusion"),
-    kpiContradictions: document.getElementById("kpiContradictions"),
-    axisBars: document.getElementById("axisBars"),
-    guardrailList: document.getElementById("guardrailList"),
+    simpleChecks: document.getElementById("simpleChecks"),
     contradictionsSection: document.getElementById("contradictionsSection"),
     contradictionsList: document.getElementById("contradictionsList"),
     findingsCount: document.getElementById("findingsCount"),
@@ -115,7 +134,7 @@
   }
 
   function renderAnnotatedText(rawText, spans) {
-    if (!rawText) return '<span class="hint">Switch to "Edit Pitch & Terms" or load a preset/file to inspect clauses.</span>';
+    if (!rawText) return '<span class="hint-text">Switch to "Edit text &amp; pay" or upload a file to review an offer.</span>';
     if (!spans.length) return escapeHtml(rawText);
 
     var html = [];
@@ -147,6 +166,18 @@
     els.draftOutput.value = latestReport.drafts[activeDraftMode] || latestReport.actionDraft;
   }
 
+  function plainHeadline(report) {
+    if (report.verdict.indexOf("REJECT") === 0) {
+      if (report.contradictions.length > 0) return report.contradictions[0].title + ".";
+      if (report.risks.length > 0) return report.risks[0].title + ".";
+      return "Significant catches found in fees, privacy, or guaranteed pay.";
+    }
+    if (report.verdict.indexOf("CAUTION") === 0) {
+      return "Worth asking for written confirmation before accepting.";
+    }
+    return "Clear terms, fee-free participation, and fits your limits.";
+  }
+
   function runAudit() {
     var payload = {
       title: els.roleTitle.value,
@@ -164,36 +195,44 @@
     };
     latestReport = window.OfferLensAnalyzer.analyzeOffer(payload);
 
-    els.charStats.textContent = latestReport.clausesScanned + " clauses · " + latestReport.highlights.length + " evidence spans";
-    els.pitchPreview.textContent = payload.pitchText.trim() || "(No separate recruiter pitch provided)";
+    els.displayRole.textContent = payload.title.trim() || "Untitled offer";
+    var payText = payload.stipendVariableOnly
+      ? ("Up to ₹" + Number(payload.stipendMax || 0).toLocaleString("en-IN") + "/mo (variable)")
+      : ("₹" + Number(payload.stipendMin || 0).toLocaleString("en-IN") + " fixed/mo");
+    els.displayScheduleSummary.textContent = payText + " · " + (payload.hoursPerWeek || 0) + " hrs/week";
+
+    var warnCount = latestReport.risks.length + latestReport.contradictions.length;
+    els.charStats.textContent = warnCount === 0 ? "No warnings" : (warnCount + (warnCount === 1 ? " warning found" : " warnings found"));
+    els.pitchPreview.textContent = payload.pitchText.trim() || "No separate recruiter message added.";
     els.annotatedTerms.innerHTML = renderAnnotatedText(payload.termsText, latestReport.highlights);
 
+    var isReject = latestReport.verdict.indexOf("REJECT") === 0;
+    var isCaution = latestReport.verdict.indexOf("CAUTION") === 0;
     els.scoreNum.textContent = latestReport.score;
-    els.scoreNum.style.color = latestReport.verdict.indexOf("REJECT") === 0 ? "#ef4444" :
-      (latestReport.verdict.indexOf("CAUTION") === 0 ? "#f59e0b" : "#10b981");
+    els.scoreNum.style.color = isReject ? "var(--risk)" : (isCaution ? "var(--warn)" : "var(--safe)");
 
-    els.verdictBadge.textContent = latestReport.verdict;
-    els.verdictBadge.className = "verdict-badge " + (
-      latestReport.verdict.indexOf("REJECT") === 0 ? "reject" :
-      (latestReport.verdict.indexOf("CAUTION") === 0 ? "caution" : "solid")
-    );
+    els.verdictBadge.textContent = isReject ? "Walk away" : (isCaution ? "Ask first" : "Looks safe");
+    els.verdictBadge.className = "status-pill " + (isReject ? "reject" : (isCaution ? "caution" : "solid"));
+    els.verdictHeadline.textContent = plainHeadline(latestReport);
 
-    els.kpiGuaranteed.textContent = "₹" + latestReport.compensation.guaranteedMonthly.toLocaleString("en-IN");
-    els.kpiHourly.textContent = "₹" + latestReport.compensation.effectiveHourlyFloor + "/hr";
-    els.kpiIllusion.textContent = latestReport.compensation.illusionGapPct + "%";
-    els.kpiContradictions.textContent = latestReport.summaryStats.contradictionCount;
+    els.kpiGuaranteed.textContent = "₹" + latestReport.compensation.guaranteedMonthly.toLocaleString("en-IN") + " / mo";
+    els.kpiHourly.textContent = "₹" + latestReport.compensation.effectiveHourlyFloor + " / hr";
+    els.kpiIllusion.textContent = latestReport.compensation.illusionGapPct === 0
+      ? "Matches promise"
+      : (latestReport.compensation.illusionGapPct + "% uncertain");
 
-    els.axisBars.innerHTML = latestReport.axes.map(function (ax) {
-      return '<div class="axis-row">' +
-        '<div class="axis-head"><span>' + escapeHtml(ax.label) + '</span><strong class="mono">' + ax.score + '%</strong></div>' +
-        '<div class="axis-track"><div class="axis-fill ' + ax.tier + '" style="width:' + ax.score + '%"></div></div>' +
-        "</div>";
-    }).join("");
+    // Merge 5 core checks + college schedule conflict clearly into clean ✓ / ✗ checklist
+    var scheduleOk = !latestReport.guardrails.some(function (g) { return !g.passed && (g.id === "GR_COLLEGE_WINDOW" || g.id === "GR_WEEKLY_CAP"); });
+    var checkItems = latestReport.axes.map(function (ax) {
+      var passed = ax.key === "legalSchedule" ? (ax.score >= 80 && scheduleOk) : (ax.score >= 80);
+      var copy = SIMPLE_AXIS_LABELS[ax.key] || { ok: ax.label, bad: ax.label };
+      return { passed: passed, text: passed ? copy.ok : copy.bad };
+    });
 
-    els.guardrailList.innerHTML = latestReport.guardrails.map(function (g) {
-      return '<div class="gr-item">' +
-        '<span class="gr-dot ' + (g.passed ? "pass" : "fail") + '"></span>' +
-        "<span>" + escapeHtml(g.title) + "</span>" +
+    els.simpleChecks.innerHTML = checkItems.map(function (item) {
+      return '<div class="check-row">' +
+        '<span class="check-mark ' + (item.passed ? "ok" : "bad") + '">' + (item.passed ? "✓" : "✕") + "</span>" +
+        "<span>" + escapeHtml(item.text) + "</span>" +
         "</div>";
     }).join("");
 
@@ -202,10 +241,10 @@
       els.contradictionsList.innerHTML = latestReport.contradictions.map(function (c) {
         return '<div class="contra-card">' +
           '<div class="finding-top"><span class="finding-title">' + escapeHtml(c.title) + '</span>' +
-          '<span class="sev-tag ' + c.severity + '">' + c.severity + ' (-' + c.weight + ')</span></div>' +
+          '<span class="sev-label ' + c.severity + '">' + escapeHtml(SEV_HUMAN[c.severity] || c.severity) + "</span></div>" +
           '<div class="contra-diff">' +
-          '<div class="contra-col"><span>PITCH PROMISE</span>"' + escapeHtml(c.pitchQuote) + '"</div>' +
-          '<div class="contra-col"><span>WRITTEN TERMS</span>"' + escapeHtml(c.termsQuote) + '"</div>' +
+          '<div class="contra-col"><span>Promised</span>"' + escapeHtml(c.pitchQuote) + '"</div>' +
+          '<div class="contra-col"><span>Written terms</span>"' + escapeHtml(c.termsQuote) + '"</div>' +
           "</div></div>";
       }).join("");
     } else {
@@ -216,17 +255,16 @@
     var allCards = latestReport.risks.concat(latestReport.positives);
     els.findingsCount.textContent = allCards.length;
     if (allCards.length === 0) {
-      els.findingsList.innerHTML = '<div class="finding-card"><div class="finding-desc">No risk or safe markers matched yet. Paste full terms to run X-Ray.</div></div>';
+      els.findingsList.innerHTML = '<div class="finding-card"><div class="finding-desc">No matching catches yet. Paste agreement terms to review line by line.</div></div>';
     } else {
       els.findingsList.innerHTML = allCards.map(function (item) {
-        var delta = item.kind === "SAFE" ? ("+" + item.bonus) : ("-" + item.weight);
         return '<div class="finding-card" data-sev="' + escapeHtml(item.severity) + '" data-jump="' + escapeHtml(item.id) + '">' +
           '<div class="finding-top">' +
           '<span class="finding-title">' + escapeHtml(item.title) + "</span>" +
-          '<span class="sev-tag ' + escapeHtml(item.severity) + '">' + escapeHtml(item.severity) + " (" + delta + ")</span>" +
+          '<span class="sev-label ' + escapeHtml(item.severity) + '">' + escapeHtml(SEV_HUMAN[item.severity] || item.severity) + "</span>" +
           "</div>" +
           (item.explanation ? '<div class="finding-desc">' + escapeHtml(item.explanation) + "</div>" : "") +
-          '<div class="finding-quote mono">"' + escapeHtml(item.spans[0].quote) + '"</div>' +
+          '<div class="finding-quote">"' + escapeHtml(item.spans[0].quote) + '"</div>' +
           "</div>";
       }).join("");
     }
@@ -244,9 +282,11 @@
     els.variableOnly.checked = p.variableOnly;
     els.pitchInput.value = p.pitch;
     els.termsInput.value = p.terms;
-    document.querySelectorAll(".preset-btn").forEach(function (btn) {
+    document.querySelectorAll(".preset-btn, .pill-btn[data-preset]").forEach(function (btn) {
       btn.classList.toggle("active", btn.getAttribute("data-preset") === key);
     });
+    els.pasteOwnBtn.classList.remove("active");
+    setMode("xray");
     runAudit();
   }
 
@@ -271,25 +311,24 @@
   function exportMarkdownReport() {
     if (!latestReport) return;
     var lines = [
-      "# OfferLens 5-Axis Risk Audit Report",
+      "# OfferLens Summary Report",
       "",
       "- **Offer:** " + (els.roleTitle.value || "Untitled Opportunity"),
-      "- **Safety & ROI Score:** " + latestReport.score + " / 100 (" + latestReport.verdict + ")",
-      "- **Guaranteed Base:** Rs. " + latestReport.compensation.guaranteedMonthly + "/mo (" + latestReport.compensation.hoursPerWeek + " hrs/wk -> Rs. " + latestReport.compensation.effectiveHourlyFloor + "/hr | Pay Illusion: " + latestReport.compensation.illusionGapPct + "%)",
+      "- **Score:** " + latestReport.score + " / 100 (" + latestReport.verdict + ")",
+      "- **Guaranteed Pay:** Rs. " + latestReport.compensation.guaranteedMonthly + "/mo (" + latestReport.compensation.hoursPerWeek + " hrs/wk -> Rs. " + latestReport.compensation.effectiveHourlyFloor + "/hr)",
       "",
-      "## 5-Axis Profile",
-      latestReport.axes.map(function (a) { return "- **" + a.label + ":** " + a.score + "/100 (" + a.tier + ")"; }).join("\n"),
+      "## Key Findings",
+      latestReport.risks.length
+        ? latestReport.risks.map(function (r) { return '- **' + r.title + '** ("' + r.spans[0].quote + '")'; }).join("\n")
+        : "- No hidden traps or unfair fees detected.",
       "",
-      "## Student Guardrail Checks",
-      latestReport.guardrails.map(function (g) { return "- [" + (g.passed ? "PASS" : "FAIL") + "] " + g.title; }).join("\n"),
-      "",
-      "## Contract Redlines",
-      latestReport.drafts.redline
+      "## Suggested Reply",
+      els.draftOutput.value
     ];
     var blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "OfferLens_Audit_Report.md";
+    a.download = "OfferLens_Summary.md";
     a.click();
     URL.revokeObjectURL(a.href);
   }
@@ -298,11 +337,11 @@
     var apiKey = els.geminiKeyInput.value.trim();
     if (!apiKey) return;
     els.aiResultSection.classList.remove("hidden");
-    els.aiStatusTag.textContent = "RUNNING...";
-    els.aiResultBody.textContent = "Auditing subtle ambiguities against 5-axis findings...";
+    els.aiStatusTag.textContent = "Checking...";
+    els.aiResultBody.textContent = "Reading clauses for subtle catches...";
     els.aiDialog.close();
 
-    var prompt = "Review this internship pitch and agreement concisely (4 bullets max, zero fluff): identify subtle ambiguity, hidden cost, or unfair clause.\n\nPITCH:\n" +
+    var prompt = "In 4 plain bullets with zero jargon, highlight any subtle catch, hidden cost, or unfair clause in this internship pitch and agreement.\n\nPITCH:\n" +
       els.pitchInput.value.slice(0, 1200) + "\n\nTERMS:\n" + els.termsInput.value.slice(0, 3500);
 
     fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(apiKey), {
@@ -315,17 +354,26 @@
         var text = json && json.candidates && json.candidates[0] && json.candidates[0].content &&
           json.candidates[0].content.parts && json.candidates[0].content.parts[0] && json.candidates[0].content.parts[0].text;
         if (!text) throw new Error((json && json.error && json.error.message) || "Empty response");
-        els.aiStatusTag.textContent = "VERIFIED";
+        els.aiStatusTag.textContent = "Done";
         els.aiResultBody.textContent = text.trim();
       })
       .catch(function (err) {
-        els.aiStatusTag.textContent = "FALLBACK";
-        els.aiResultBody.textContent = "AI call skipped/failed (" + err.message + "). Deterministic 5-Axis X-Ray above remains complete.";
+        els.aiStatusTag.textContent = "Offline";
+        els.aiResultBody.textContent = "Could not reach AI (" + err.message + "). The local clause check above still covers all catches.";
       });
   }
 
-  document.querySelectorAll(".preset-btn").forEach(function (btn) {
+  document.querySelectorAll(".pill-btn[data-preset]").forEach(function (btn) {
     btn.addEventListener("click", function () { loadPreset(btn.getAttribute("data-preset")); });
+  });
+  els.pasteOwnBtn.addEventListener("click", function () {
+    document.querySelectorAll(".pill-btn[data-preset]").forEach(function (b) { b.classList.remove("active"); });
+    els.pasteOwnBtn.classList.add("active");
+    setMode("edit");
+  });
+  els.prefsToggleBtn.addEventListener("click", function () {
+    var open = els.prefsDrawer.classList.toggle("hidden");
+    els.prefsToggleBtn.setAttribute("aria-expanded", String(!open));
   });
   document.querySelectorAll(".draft-tab").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -363,7 +411,7 @@
   els.copyDraftBtn.addEventListener("click", function () {
     navigator.clipboard.writeText(els.draftOutput.value);
     els.copyDraftBtn.textContent = "Copied";
-    setTimeout(function () { els.copyDraftBtn.textContent = "Copy"; }, 1200);
+    setTimeout(function () { els.copyDraftBtn.textContent = "Copy message"; }, 1200);
   });
   els.aiModalBtn.addEventListener("click", function () { els.aiDialog.showModal(); });
   els.closeAiModal.addEventListener("click", function () { els.aiDialog.close(); });

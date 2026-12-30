@@ -1,231 +1,242 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OfferLens — 5-Axis Internship &amp; Remote Contract Risk X-Ray</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="only light" />
+  <title>OFFERLENS — Spot Hidden Catches Before You Accept</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="prism-top-rule" aria-hidden="true"></div>
-
+  <!-- 3-Slot Minimal Header matching Meridian calm rhythm -->
   <header class="topbar">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">
-        <span class="prism-dot"></span>
-      </div>
-      <div>
-        <div class="brand-title">OFFERLENS <span class="mono tag-v">v2.0</span></div>
-        <div class="brand-sub">5-Axis Forensic Contract X-Ray &amp; Student Guardrail Engine</div>
-      </div>
+    <div class="topbar-left">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span>Private check · Stays on your device</span>
     </div>
-
-    <div class="presets-wrap" role="group" aria-label="Sample contract scenarios">
-      <span class="meta-label">PRESETS:</span>
-      <button class="preset-btn active" data-preset="privacyTrap" type="button">Privacy Trap</button>
-      <button class="preset-btn" data-preset="feeUpsell" type="button">Fee Accelerator</button>
-      <button class="preset-btn" data-preset="salesBait" type="button">Sales Bait</button>
-      <button class="preset-btn" data-preset="cleanOffer" type="button">Fair Zero-Fee</button>
-    </div>
-
-    <div class="header-actions">
-      <label class="ghost-btn" for="fileUpload">Load .txt/.md</label>
+    <div class="wordmark">OFFERLENS</div>
+    <div class="topbar-right">
+      <label class="text-btn" for="fileUpload">Upload file</label>
       <input id="fileUpload" type="file" accept=".txt,.md,.csv,.log" hidden />
-      <button id="aiModalBtn" class="ghost-btn" type="button">AI Second Pass</button>
-      <button id="exportBtn" class="primary-btn" type="button">Export Audit (.md)</button>
+      <button id="prefsToggleBtn" class="text-btn" type="button" aria-expanded="false">My limits</button>
+      <button id="aiModalBtn" class="text-btn" type="button">AI check</button>
+      <button id="exportBtn" class="pill-cta" type="button">Download summary</button>
     </div>
   </header>
 
-  <main class="workspace">
-    <!-- Left Column: Offer Inputs, Student Guardrails & Interactive Annotated X-Ray -->
-    <section class="panel left-panel">
-      <div class="panel-head">
-        <div class="mode-tabs" role="tablist">
-          <button id="tabXray" class="tab-btn active" type="button" role="tab" aria-selected="true">Annotated X-Ray</button>
-          <button id="tabEdit" class="tab-btn" type="button" role="tab" aria-selected="false">Edit Pitch &amp; Terms</button>
-        </div>
-        <span class="mono subtle-stat" id="charStats">0 chars scanned</span>
+  <main class="page-body">
+    <!-- Calm Intro + Scenario Selector -->
+    <section class="intro-row">
+      <div class="intro-copy">
+        <h1>Spot hidden catches before you say yes.</h1>
+        <p>Compare what a recruiter promised against the actual fine print — plain numbers, zero guesswork.</p>
       </div>
+      <div class="preset-bar" role="group" aria-label="Sample offer scenarios">
+        <button class="pill-btn active" data-preset="privacyTrap" type="button">Privacy Trap</button>
+        <button class="pill-btn" data-preset="feeUpsell" type="button">Fee Trap</button>
+        <button class="pill-btn" data-preset="salesBait" type="button">Sales Bait</button>
+        <button class="pill-btn" data-preset="cleanOffer" type="button">Fair Offer</button>
+        <span class="sep-dot" aria-hidden="true"></span>
+        <button id="pasteOwnBtn" class="pill-btn" type="button">Paste your own</button>
+      </div>
+    </section>
 
-      <div class="meta-stack">
-        <label class="field role-field">
-          <span>ROLE / ORGANIZATION</span>
-          <input id="roleTitle" type="text" placeholder="e.g. OpenForge Systems — Workflow Automation Intern" />
+    <!-- Collapsible Personal Preferences Strip -->
+    <section id="prefsDrawer" class="prefs-card hidden" aria-label="Your personal limits">
+      <div class="prefs-head">
+        <div>
+          <strong>Your limits</strong>
+          <span class="muted-inline">Adjust anytime to match your semester or break schedule.</span>
+        </div>
+        <div class="profile-pills">
+          <button id="profileSemesterBtn" class="mini-pill active" type="button">College · After 3 PM</button>
+          <button id="profileBreakBtn" class="mini-pill" type="button">Open Break</button>
+        </div>
+      </div>
+      <div class="prefs-grid">
+        <label class="field">
+          <span>Minimum hourly pay (₹/hr)</span>
+          <input id="grHourly" type="number" min="0" step="25" value="120" />
         </label>
-        <div class="meta-row-nums">
-          <label class="field">
-            <span>MIN BASE (₹/MO)</span>
-            <input id="stipendMin" type="number" min="0" step="500" />
-          </label>
-          <label class="field">
-            <span>MAX HEADLINE (₹/MO)</span>
-            <input id="stipendMax" type="number" min="0" step="500" />
-          </label>
-          <label class="field">
-            <span>HOURS / WK</span>
-            <input id="hoursPerWeek" type="number" min="1" max="80" />
-          </label>
-          <label class="toggle-field">
-            <input id="variableOnly" type="checkbox" />
-            <span>Variable / Performance Only</span>
-          </label>
-        </div>
-      </div>
-
-      <!-- Personalized Student Guardrails Strip -->
-      <div class="guardrail-strip">
-        <div class="guardrail-head">
-          <span class="mono gr-title">STUDENT GUARDRAILS</span>
-          <div class="gr-profiles">
-            <button id="profileSemesterBtn" class="gr-chip active" type="button">College · Post-3 PM</button>
-            <button id="profileBreakBtn" class="gr-chip" type="button">Open Break</button>
-          </div>
-        </div>
-        <div class="guardrail-inputs">
-          <label class="mini-field">
-            <span>MIN ₹/HR</span>
-            <input id="grHourly" type="number" min="0" step="25" value="120" />
-          </label>
-          <label class="mini-field">
-            <span>MAX HRS/WK</span>
-            <input id="grHours" type="number" min="1" max="60" value="15" />
-          </label>
-          <label class="toggle-field compact">
-            <input id="grDaytime" type="checkbox" checked />
-            <span>Block Daytime / Mon–Sat Shifts</span>
-          </label>
-        </div>
-      </div>
-
-      <!-- Annotated X-Ray View -->
-      <div id="xrayView" class="view-pane active">
-        <div class="sub-banner">
-          <span class="mono">PITCH SNAPSHOT</span>
-          <span class="hint">Promises tested against fine print in real time.</span>
-        </div>
-        <div id="pitchPreview" class="pitch-box"></div>
-
-        <div class="sub-banner">
-          <span class="mono">CONTRACT / FINE PRINT EVIDENCE</span>
-          <span class="hint">Click any highlighted clause or finding card to jump.</span>
-        </div>
-        <article id="annotatedTerms" class="annotated-doc"></article>
-      </div>
-
-      <!-- Raw Edit View -->
-      <div id="editView" class="view-pane">
-        <label class="editor-block">
-          <span class="mono">RECRUITER PITCH / HEADLINE PROMISES</span>
-          <textarea id="pitchInput" rows="4" placeholder="Paste recruiter WhatsApp/email claims (e.g. '100% local, ₹0 fee, ₹15k fixed stipend')..."></textarea>
+        <label class="field">
+          <span>Max weekly hours</span>
+          <input id="grHours" type="number" min="1" max="60" value="15" />
         </label>
-        <label class="editor-block grow">
-          <span class="mono">WRITTEN AGREEMENT / TERMS / FULL JD</span>
-          <textarea id="termsInput" rows="13" placeholder="Paste Terms of Service, Agreement PDF text, or full internship description..."></textarea>
+        <label class="check-field">
+          <input id="grDaytime" type="checkbox" checked />
+          <span>Flag daytime or 6-day Mon–Sat shifts</span>
         </label>
       </div>
     </section>
 
-    <!-- Right Column: Score, 5-Axis Telemetry, Guardrails, Contradictions, Findings & Redline/Reply Drafts -->
-    <section class="panel right-panel">
-      <div class="verdict-card" id="verdictCard">
-        <div class="score-ring">
-          <div class="score-num mono" id="scoreNum">--</div>
-          <div class="score-cap">SAFETY / 100</div>
+    <!-- Balanced Two-Column White Plinth Workspace -->
+    <section class="grid-workspace">
+      <!-- Left Card: Offer Text & Highlighted Evidence -->
+      <article class="plinth-card">
+        <div class="card-head">
+          <div class="segmented" role="tablist">
+            <button id="tabXray" class="seg-btn active" type="button" role="tab" aria-selected="true">Highlighted offer</button>
+            <button id="tabEdit" class="seg-btn" type="button" role="tab" aria-selected="false">Edit text &amp; pay</button>
+          </div>
+          <span id="charStats" class="card-meta">0 items flagged</span>
         </div>
-        <div class="verdict-meta">
-          <div id="verdictBadge" class="verdict-badge">ANALYZING</div>
-          <div class="kpi-strip">
-            <div class="kpi">
-              <span class="kpi-label">BASE / MO</span>
-              <strong id="kpiGuaranteed" class="mono">₹0</strong>
+
+        <div id="offerHeadlineBar" class="offer-summary-bar">
+          <div class="offer-name" id="displayRole">Loading...</div>
+          <div class="offer-sub" id="displayScheduleSummary">Checking terms...</div>
+        </div>
+
+        <!-- Highlighted Read View -->
+        <div id="xrayView" class="view-pane active">
+          <div class="sub-block">
+            <div class="block-label">What they promised</div>
+            <div id="pitchPreview" class="soft-quote"></div>
+          </div>
+
+          <div class="sub-block">
+            <div class="block-label-row">
+              <span class="block-label">What the written terms say</span>
+              <span class="hint-text">Click any warning on the right to jump here</span>
             </div>
-            <div class="kpi">
-              <span class="kpi-label">FLOOR / HR</span>
-              <strong id="kpiHourly" class="mono">₹0</strong>
-            </div>
-            <div class="kpi">
-              <span class="kpi-label">ILLUSION</span>
-              <strong id="kpiIllusion" class="mono">0%</strong>
-            </div>
-            <div class="kpi">
-              <span class="kpi-label">MISMATCH</span>
-              <strong id="kpiContradictions" class="mono">0</strong>
-            </div>
+            <div id="annotatedTerms" class="terms-reader"></div>
           </div>
         </div>
-      </div>
 
-      <!-- 5-Axis Risk Vector & Guardrail Fit -->
-      <div class="telemetry-grid">
-        <div class="telemetry-card">
-          <h2 class="section-title">5-AXIS FORENSIC PROFILE</h2>
-          <div id="axisBars" class="axis-list"></div>
-        </div>
-        <div class="telemetry-card">
-          <h2 class="section-title">YOUR GUARDRAIL CHECK</h2>
-          <div id="guardrailList" class="gr-check-list"></div>
-        </div>
-      </div>
-
-      <div id="contradictionsSection" class="section-block hidden">
-        <h2 class="section-title">PITCH VS. FINE-PRINT CONTRADICTIONS</h2>
-        <div id="contradictionsList" class="card-stack"></div>
-      </div>
-
-      <div class="section-block">
-        <div class="section-head-row">
-          <h2 class="section-title">FORENSIC CLAUSE FINDINGS</h2>
-          <span id="findingsCount" class="mono count-pill">0</span>
-        </div>
-        <div id="findingsList" class="card-stack"></div>
-      </div>
-
-      <div id="aiResultSection" class="section-block hidden">
-        <div class="section-head-row">
-          <h2 class="section-title">BYO-KEY AI DEEP AUDIT</h2>
-          <span id="aiStatusTag" class="mono count-pill">READY</span>
-        </div>
-        <div id="aiResultBody" class="ai-box"></div>
-      </div>
-
-      <div class="section-block">
-        <div class="section-head-row">
-          <div class="draft-tabs" role="tablist">
-            <button class="draft-tab active" data-draft="primary" type="button">Recommended Reply</button>
-            <button class="draft-tab" data-draft="clarify" type="button">Clarify</button>
-            <button class="draft-tab" data-draft="redline" type="button">Contract Redlines</button>
+        <!-- Editable View -->
+        <div id="editView" class="view-pane">
+          <div class="edit-meta-grid">
+            <label class="field full">
+              <span>Role and company</span>
+              <input id="roleTitle" type="text" placeholder="e.g. OpenForge Systems — Workflow Intern" />
+            </label>
+            <label class="field">
+              <span>Minimum fixed pay (₹/mo)</span>
+              <input id="stipendMin" type="number" min="0" step="500" />
+            </label>
+            <label class="field">
+              <span>Top promised pay (₹/mo)</span>
+              <input id="stipendMax" type="number" min="0" step="500" />
+            </label>
+            <label class="field">
+              <span>Hours per week</span>
+              <input id="hoursPerWeek" type="number" min="1" max="80" />
+            </label>
+            <label class="check-field">
+              <input id="variableOnly" type="checkbox" />
+              <span>Performance / variable pay only</span>
+            </label>
           </div>
-          <button id="copyDraftBtn" class="mini-btn" type="button">Copy</button>
+
+          <label class="field">
+            <span>What they promised (message or job post)</span>
+            <textarea id="pitchInput" rows="3" placeholder="Paste the recruiter message or headline promise..."></textarea>
+          </label>
+          <label class="field">
+            <span>Written terms or full agreement</span>
+            <textarea id="termsInput" rows="10" placeholder="Paste the agreement, terms of service, or full job details..."></textarea>
+          </label>
         </div>
-        <textarea id="draftOutput" class="draft-box" rows="5"></textarea>
-      </div>
+      </article>
+
+      <!-- Right Card: Clear Verdict, Simple Numbers, 5-Point Check & Ready Reply -->
+      <article class="plinth-card">
+        <div class="verdict-top">
+          <div class="verdict-left">
+            <span id="verdictBadge" class="status-pill">Checking</span>
+            <p id="verdictHeadline" class="verdict-note">Reviewing written terms...</p>
+          </div>
+          <div class="score-box">
+            <strong id="scoreNum" class="score-val">--</strong>
+            <span>out of 100</span>
+          </div>
+        </div>
+
+        <!-- 3 Clean Tabular Numbers -->
+        <div class="numbers-row">
+          <div class="num-tile">
+            <span class="num-label">Guaranteed pay</span>
+            <strong id="kpiGuaranteed">₹0 / mo</strong>
+          </div>
+          <div class="num-tile">
+            <span class="num-label">Lowest hourly rate</span>
+            <strong id="kpiHourly">₹0 / hr</strong>
+          </div>
+          <div class="num-tile">
+            <span class="num-label">Promised vs. fixed</span>
+            <strong id="kpiIllusion">Clear</strong>
+          </div>
+        </div>
+
+        <!-- 5 Plain Everyday Checks -->
+        <div class="checks-panel">
+          <div class="block-label">Quick 5-point check</div>
+          <div id="simpleChecks" class="checks-list"></div>
+        </div>
+
+        <!-- Pitch vs. Terms Mismatch -->
+        <div id="contradictionsSection" class="sub-block hidden">
+          <div class="block-label">Promise doesn’t match the terms</div>
+          <div id="contradictionsList" class="cards-stack"></div>
+        </div>
+
+        <!-- Flagged Clauses -->
+        <div class="sub-block">
+          <div class="block-label-row">
+            <span class="block-label">Specific lines found</span>
+            <span id="findingsCount" class="count-tag">0</span>
+          </div>
+          <div id="findingsList" class="cards-stack"></div>
+        </div>
+
+        <!-- Optional AI Second Opinion -->
+        <div id="aiResultSection" class="sub-block hidden">
+          <div class="block-label-row">
+            <span class="block-label">AI second look</span>
+            <span id="aiStatusTag" class="count-tag">Ready</span>
+          </div>
+          <div id="aiResultBody" class="ai-note"></div>
+        </div>
+
+        <!-- Ready Reply -->
+        <div class="sub-block">
+          <div class="block-label-row">
+            <div class="segmented small" role="tablist">
+              <button class="draft-tab seg-btn active" data-draft="primary" type="button">Reply to send</button>
+              <button class="draft-tab seg-btn" data-draft="clarify" type="button">Questions</button>
+              <button class="draft-tab seg-btn" data-draft="redline" type="button">What to change</button>
+            </div>
+            <button id="copyDraftBtn" class="text-btn" type="button">Copy message</button>
+          </div>
+          <textarea id="draftOutput" class="reply-area" rows="4"></textarea>
+        </div>
+      </article>
     </section>
+
+    <footer class="calm-footer">
+      <span>OfferLens · Designed &amp; built solo by NARAIN KARTHI G</span>
+      <span>Runs locally in your browser · No data uploaded</span>
+    </footer>
   </main>
 
-  <footer class="footline mono">
-    <span>OFFERLENS // BUILT SOLO BY NARAIN KARTHI G FOR HACK-MAS '26</span>
-    <span>ZERO-BACKEND · DETERMINISTIC 5-AXIS + GUARDRAIL ENGINE</span>
-  </footer>
-
-  <!-- Optional BYO-Key AI Second Opinion Modal -->
+  <!-- Optional AI Check Dialog -->
   <dialog id="aiDialog" class="modal-dialog">
     <form method="dialog" class="modal-card">
       <div class="modal-head">
-        <h3>Optional BYO-Key AI Second Pass</h3>
-        <button id="closeAiModal" class="mini-btn" type="button">Close</button>
+        <h3>Optional AI second look</h3>
+        <button id="closeAiModal" class="text-btn" type="button">Close</button>
       </div>
       <p class="modal-desc">
-        OfferLens runs 100% deterministically in your browser with zero external calls. Optionally run a live Gemini Flash audit strictly from browser memory (key is never saved or transmitted elsewhere).
+        Everything works offline by default. Optionally paste a Gemini API key in browser memory to double-check subtle wording (the key is never stored).
       </p>
       <label class="field">
-        <span>GEMINI API KEY (MEMORY ONLY)</span>
+        <span>Gemini API key (optional)</span>
         <input id="geminiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
       </label>
       <div class="modal-actions">
-        <button id="runAiBtn" class="primary-btn" type="button">Run Deep Clause Check</button>
+        <button id="runAiBtn" class="pill-cta" type="button">Check wording</button>
       </div>
     </form>
   </dialog>
