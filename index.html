@@ -7,241 +7,1071 @@
   <title>OFFERLENS — Spot Hidden Catches Before You Accept</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: only light;
+      --bg: #f6f9fd;
+      --card: #ffffff;
+      --subtle: #f1f5fb;
+      --border: #e4ecf8;
+      --border-strong: #cddaf2;
+      --ink: #182032;
+      --body: #374151;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --safe: #0f8b64;
+      --safe-bg: #ecfdf5;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --risk: #c8334d;
+      --risk-bg: #fff1f2;
+      --shadow: 0 1px 2px rgba(30, 41, 59, 0.025), 0 10px 28px rgba(37, 99, 235, 0.045);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse 65% 40% at 15% 0%, rgba(219, 234, 254, 0.5) 0%, transparent 70%),
+        linear-gradient(180deg, #fcfdfe 0%, #f4f7fc 100%);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      font-feature-settings: "tnum" 1, "cv11" 1;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 3-Slot Non-Collapsing Header (>= 621px stays side-by-side) */
+    .topbar {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 15px 36px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 14px;
+    }
+    .top-left {
+      justify-self: start;
+      font-size: 13px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--safe);
+      box-shadow: 0 0 0 3px rgba(15, 139, 100, 0.14);
+      flex-shrink: 0;
+    }
+    .wordmark {
+      justify-self: center;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .top-right {
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      white-space: nowrap;
+    }
+    .text-btn {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--body);
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+    .text-btn:hover { color: var(--accent); }
+    .upload-pill {
+      display: inline-block;
+      background: var(--ink);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 8px 17px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .upload-pill:hover { background: #26344d; }
+
+    .wrap {
+      max-width: 1420px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 36px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .hero h1 {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: clamp(24px, 2.3vw, 31px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+    }
+    .hero p { margin-top: 5px; color: var(--muted); font-size: 15px; }
+
+    .pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px;
+      box-shadow: var(--shadow);
+    }
+    .pill {
+      background: transparent;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .pill:hover { color: var(--ink); background: var(--subtle); }
+    .pill.active, .pill.active:hover { background: var(--ink); color: #ffffff; }
+
+    /* Non-Collapsing Balanced 2-Column Workspace */
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px 28px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 575px;
+      min-width: 0;
+    }
+    .card.drag-over {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .card-title-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .card-label { font-size: 15px; font-weight: 600; color: var(--ink); }
+    .subtle-hint { font-size: 12.5px; color: var(--muted); }
+
+    .link-toggle {
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--body);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .link-toggle:hover { border-color: var(--border-strong); color: var(--ink); }
+
+    textarea.offer-box {
+      width: 100%;
+      flex: 1;
+      min-height: 365px;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 18px 20px;
+      font-family: inherit;
+      font-size: 15.5px;
+      line-height: 1.78;
+      color: var(--body);
+      background: #fcfdff;
+      resize: none;
+      outline: none;
+    }
+    textarea.offer-box:focus { border-color: var(--accent); }
+
+    .highlight-box {
+      flex: 1;
+      min-height: 365px;
+      max-height: 450px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      font-size: 15.5px;
+      line-height: 1.78;
+      color: var(--body);
+      background: #fcfdff;
+      white-space: pre-wrap;
+    }
+    mark.hl {
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: var(--ink);
+      font-weight: 500;
+      cursor: help;
+    }
+    mark.hl.CRITICAL { background: #ffe4e6; border-bottom: 2px solid var(--risk); }
+    mark.hl.HIGH, mark.hl.MEDIUM { background: #fef3c7; border-bottom: 2px solid #d97706; }
+    mark.hl.SAFE { background: #d1fae5; border-bottom: 2px solid var(--safe); }
+
+    .card-foot-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      padding-top: 2px;
+      flex-wrap: wrap;
+    }
+    .mode-switch {
+      display: inline-flex;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .mode-chip {
+      background: transparent;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mode-chip.active { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); }
+
+    /* Right Card Verdict, 3 Clear Points & Reply */
+    .verdict-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      gap: 14px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .badge.reject { background: var(--risk-bg); color: var(--risk); }
+    .badge.caution { background: var(--warn-bg); color: var(--warn); }
+    .badge.solid { background: var(--safe-bg); color: var(--safe); }
+
+    .summary-line { margin-top: 8px; font-size: 14.5px; color: var(--body); line-height: 1.45; }
+    .score {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 44px;
+      font-weight: 700;
+      line-height: 1;
+      text-align: right;
+      flex-shrink: 0;
+      padding-left: 18px;
+      border-left: 1px solid var(--border);
+    }
+    .score small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 4px; }
+
+    .points { display: flex; flex-direction: column; gap: 12px; }
+    .point {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      padding: 13px 16px;
+      border-radius: 13px;
+      background: var(--subtle);
+    }
+    .icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .icon.ok { background: var(--safe-bg); color: var(--safe); }
+    .icon.bad { background: var(--risk-bg); color: var(--risk); }
+    .point strong { display: block; font-size: 14.5px; color: var(--ink); line-height: 1.32; }
+    .point span { display: block; margin-top: 3px; font-size: 13px; color: var(--muted); line-height: 1.42; }
+
+    .reply-wrap { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+    .reply-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+    .reply-actions { display: inline-flex; align-items: center; gap: 10px; }
+    .tone-switch {
+      display: inline-flex;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .tone-btn {
+      background: transparent;
+      border: none;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tone-btn.active { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); }
+    .copy-btn {
+      background: none;
+      border: none;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-btn:hover { color: var(--accent); }
+    .reply-box {
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 15px;
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--body);
+      resize: none;
+      width: 100%;
+    }
+
+    .footline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .flag-note {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--body);
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .flag-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+    .flag-dot.CRITICAL { background: var(--risk); }
+    .flag-dot.HIGH, .flag-dot.MEDIUM { background: #d97706; }
+    .flag-dot.SAFE { background: var(--safe); }
+
+    .rules-drawer {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .rules-fields {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+    .rule-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .rule-field input {
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      background: #fcfdff;
+      width: 96px;
+      outline: none;
+    }
+    .rule-field input#nameInput { width: 130px; }
+    .rule-field input:focus { border-color: var(--accent); }
+
+    .hidden { display: none; }
+
+    /* Split-pane friendly sizing (621px - 960px stays side-by-side without horizontal scroll) */
+    @media (max-width: 960px) {
+      .topbar { padding: 12px 18px; }
+      .wrap { padding: 16px 18px 20px; gap: 14px; }
+      .grid { gap: 14px; }
+      .card { padding: 18px; min-height: 490px; }
+      textarea.offer-box, .highlight-box { font-size: 13.5px; padding: 14px; min-height: 290px; }
+      .score { font-size: 34px; padding-left: 12px; }
+    }
+
+    /* Only collapse on small phone screens (< 620px), NEVER in desktop or side browser panes */
+    @media (max-width: 620px) {
+      .topbar { grid-template-columns: 1fr; text-align: center; gap: 8px; padding: 12px 16px; }
+      .top-left, .wordmark, .top-right { justify-self: center; }
+      .wrap { padding: 16px; }
+      .grid { grid-template-columns: 1fr; }
+      .footline { flex-direction: column; gap: 4px; text-align: center; }
+    }
+  </style>
 </head>
 <body>
-  <!-- 3-Slot Minimal Header matching Meridian calm rhythm -->
   <header class="topbar">
-    <div class="topbar-left">
-      <span class="status-dot" aria-hidden="true"></span>
-      <span>Private check · Stays on your device</span>
-    </div>
+    <div class="top-left"><span class="dot"></span><span id="ownerStatus">Private · For Narain (after 3 PM)</span></div>
     <div class="wordmark">OFFERLENS</div>
-    <div class="topbar-right">
-      <label class="text-btn" for="fileUpload">Upload file</label>
-      <input id="fileUpload" type="file" accept=".txt,.md,.csv,.log" hidden />
-      <button id="prefsToggleBtn" class="text-btn" type="button" aria-expanded="false">My limits</button>
-      <button id="aiModalBtn" class="text-btn" type="button">AI check</button>
-      <button id="exportBtn" class="pill-cta" type="button">Download summary</button>
+    <div class="top-right">
+      <button id="rulesBtn" class="text-btn" type="button">My rules</button>
+      <button id="exportBtn" class="text-btn" type="button">Save summary</button>
+      <label class="upload-pill" for="pdfInput">Upload PDF / .txt</label>
+      <input id="pdfInput" type="file" accept=".pdf,.txt,.md" hidden />
     </div>
   </header>
 
-  <main class="page-body">
-    <!-- Calm Intro + Scenario Selector -->
-    <section class="intro-row">
-      <div class="intro-copy">
-        <h1>Spot hidden catches before you say yes.</h1>
-        <p>Compare what a recruiter promised against the actual fine print — plain numbers, zero guesswork.</p>
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <h1 id="heroTitle">Should I take this offer?</h1>
+        <p id="heroSub">Checked against Narain's rules: ₹0 fee, private data, real hourly pay, and post-3 PM hours.</p>
       </div>
-      <div class="preset-bar" role="group" aria-label="Sample offer scenarios">
-        <button class="pill-btn active" data-preset="privacyTrap" type="button">Privacy Trap</button>
-        <button class="pill-btn" data-preset="feeUpsell" type="button">Fee Trap</button>
-        <button class="pill-btn" data-preset="salesBait" type="button">Sales Bait</button>
-        <button class="pill-btn" data-preset="cleanOffer" type="button">Fair Offer</button>
-        <span class="sep-dot" aria-hidden="true"></span>
-        <button id="pasteOwnBtn" class="pill-btn" type="button">Paste your own</button>
+      <div class="pills" role="group" aria-label="Sample offer scenarios">
+        <button class="pill active" data-p="privacy" type="button">Privacy Trap</button>
+        <button class="pill" data-p="fee" type="button">Fee Trap</button>
+        <button class="pill" data-p="sales" type="button">Sales Bait</button>
+        <button class="pill" data-p="fair" type="button">Fair Offer</button>
+        <button class="pill" id="clearBtn" type="button">Paste own</button>
       </div>
     </section>
 
-    <!-- Collapsible Personal Preferences Strip -->
-    <section id="prefsDrawer" class="prefs-card hidden" aria-label="Your personal limits">
-      <div class="prefs-head">
-        <div>
-          <strong>Your limits</strong>
-          <span class="muted-inline">Adjust anytime to match your semester or break schedule.</span>
-        </div>
-        <div class="profile-pills">
-          <button id="profileSemesterBtn" class="mini-pill active" type="button">College · After 3 PM</button>
-          <button id="profileBreakBtn" class="mini-pill" type="button">Open Break</button>
-        </div>
+    <section id="rulesDrawer" class="rules-drawer hidden" aria-label="Personal guardrails">
+      <div class="rules-fields">
+        <label class="rule-field">Sign replies as <input id="nameInput" type="text" value="Narain" maxlength="32" /></label>
+        <label class="rule-field">Min ₹/hr <input id="hourlyInput" type="number" min="0" max="2000" step="10" value="120" /></label>
+        <label class="rule-field">Max hrs/wk <input id="hoursInput" type="number" min="1" max="60" step="1" value="15" /></label>
       </div>
-      <div class="prefs-grid">
-        <label class="field">
-          <span>Minimum hourly pay (₹/hr)</span>
-          <input id="grHourly" type="number" min="0" step="25" value="120" />
-        </label>
-        <label class="field">
-          <span>Max weekly hours</span>
-          <input id="grHours" type="number" min="1" max="60" value="15" />
-        </label>
-        <label class="check-field">
-          <input id="grDaytime" type="checkbox" checked />
-          <span>Flag daytime or 6-day Mon–Sat shifts</span>
-        </label>
-      </div>
+      <button id="resetRulesBtn" class="link-toggle" type="button">Reset defaults</button>
     </section>
 
-    <!-- Balanced Two-Column White Plinth Workspace -->
-    <section class="grid-workspace">
-      <!-- Left Card: Offer Text & Highlighted Evidence -->
-      <article class="plinth-card">
-        <div class="card-head">
-          <div class="segmented" role="tablist">
-            <button id="tabXray" class="seg-btn active" type="button" role="tab" aria-selected="true">Highlighted offer</button>
-            <button id="tabEdit" class="seg-btn" type="button" role="tab" aria-selected="false">Edit text &amp; pay</button>
+    <section class="grid">
+      <!-- Left Card: Clean Offer Reader / Drop Zone -->
+      <article id="dropCard" class="card">
+        <div class="card-top">
+          <div class="card-title-group">
+            <span class="card-label" id="roleHeading">What they sent you</span>
+            <span class="subtle-hint">Drop PDF or double-click to edit</span>
           </div>
-          <span id="charStats" class="card-meta">0 items flagged</span>
+          <button id="toggleMode" class="link-toggle" type="button">Edit text</button>
         </div>
 
-        <div id="offerHeadlineBar" class="offer-summary-bar">
-          <div class="offer-name" id="displayRole">Loading...</div>
-          <div class="offer-sub" id="displayScheduleSummary">Checking terms...</div>
+        <div id="highlightBox" class="highlight-box"></div>
+        <textarea id="rawBox" class="offer-box hidden" placeholder="Paste any internship message, agreement, or offer letter here..."></textarea>
+
+        <div id="flagNote" class="flag-note">
+          <span id="flagDot" class="flag-dot"></span>
+          <span id="flagText">Hover or click any highlighted line to see why it was flagged.</span>
         </div>
 
-        <!-- Highlighted Read View -->
-        <div id="xrayView" class="view-pane active">
-          <div class="sub-block">
-            <div class="block-label">What they promised</div>
-            <div id="pitchPreview" class="soft-quote"></div>
+        <div class="card-foot-bar">
+          <span id="detectedLine">Waiting for offer text...</span>
+          <div class="mode-switch" role="group" aria-label="Schedule limit">
+            <button id="semChip" class="mode-chip active" type="button">College · After 3 PM</button>
+            <button id="breakChip" class="mode-chip" type="button">Open Break</button>
           </div>
-
-          <div class="sub-block">
-            <div class="block-label-row">
-              <span class="block-label">What the written terms say</span>
-              <span class="hint-text">Click any warning on the right to jump here</span>
-            </div>
-            <div id="annotatedTerms" class="terms-reader"></div>
-          </div>
-        </div>
-
-        <!-- Editable View -->
-        <div id="editView" class="view-pane">
-          <div class="edit-meta-grid">
-            <label class="field full">
-              <span>Role and company</span>
-              <input id="roleTitle" type="text" placeholder="e.g. OpenForge Systems — Workflow Intern" />
-            </label>
-            <label class="field">
-              <span>Minimum fixed pay (₹/mo)</span>
-              <input id="stipendMin" type="number" min="0" step="500" />
-            </label>
-            <label class="field">
-              <span>Top promised pay (₹/mo)</span>
-              <input id="stipendMax" type="number" min="0" step="500" />
-            </label>
-            <label class="field">
-              <span>Hours per week</span>
-              <input id="hoursPerWeek" type="number" min="1" max="80" />
-            </label>
-            <label class="check-field">
-              <input id="variableOnly" type="checkbox" />
-              <span>Performance / variable pay only</span>
-            </label>
-          </div>
-
-          <label class="field">
-            <span>What they promised (message or job post)</span>
-            <textarea id="pitchInput" rows="3" placeholder="Paste the recruiter message or headline promise..."></textarea>
-          </label>
-          <label class="field">
-            <span>Written terms or full agreement</span>
-            <textarea id="termsInput" rows="10" placeholder="Paste the agreement, terms of service, or full job details..."></textarea>
-          </label>
         </div>
       </article>
 
-      <!-- Right Card: Clear Verdict, Simple Numbers, 5-Point Check & Ready Reply -->
-      <article class="plinth-card">
-        <div class="verdict-top">
-          <div class="verdict-left">
-            <span id="verdictBadge" class="status-pill">Checking</span>
-            <p id="verdictHeadline" class="verdict-note">Reviewing written terms...</p>
+      <!-- Right Card: 1 Clear Verdict + 3 Everyday Takeaways + 1 Reply -->
+      <article class="card">
+        <div class="verdict-row">
+          <div>
+            <span id="badge" class="badge reject">Walk away</span>
+            <p id="whyLine" class="summary-line"></p>
           </div>
-          <div class="score-box">
-            <strong id="scoreNum" class="score-val">--</strong>
-            <span>out of 100</span>
-          </div>
+          <div id="scoreBox" class="score">--<small>out of 100</small></div>
         </div>
 
-        <!-- 3 Clean Tabular Numbers -->
-        <div class="numbers-row">
-          <div class="num-tile">
-            <span class="num-label">Guaranteed pay</span>
-            <strong id="kpiGuaranteed">₹0 / mo</strong>
-          </div>
-          <div class="num-tile">
-            <span class="num-label">Lowest hourly rate</span>
-            <strong id="kpiHourly">₹0 / hr</strong>
-          </div>
-          <div class="num-tile">
-            <span class="num-label">Promised vs. fixed</span>
-            <strong id="kpiIllusion">Clear</strong>
-          </div>
-        </div>
+        <div id="pointsList" class="points"></div>
 
-        <!-- 5 Plain Everyday Checks -->
-        <div class="checks-panel">
-          <div class="block-label">Quick 5-point check</div>
-          <div id="simpleChecks" class="checks-list"></div>
-        </div>
-
-        <!-- Pitch vs. Terms Mismatch -->
-        <div id="contradictionsSection" class="sub-block hidden">
-          <div class="block-label">Promise doesn’t match the terms</div>
-          <div id="contradictionsList" class="cards-stack"></div>
-        </div>
-
-        <!-- Flagged Clauses -->
-        <div class="sub-block">
-          <div class="block-label-row">
-            <span class="block-label">Specific lines found</span>
-            <span id="findingsCount" class="count-tag">0</span>
-          </div>
-          <div id="findingsList" class="cards-stack"></div>
-        </div>
-
-        <!-- Optional AI Second Opinion -->
-        <div id="aiResultSection" class="sub-block hidden">
-          <div class="block-label-row">
-            <span class="block-label">AI second look</span>
-            <span id="aiStatusTag" class="count-tag">Ready</span>
-          </div>
-          <div id="aiResultBody" class="ai-note"></div>
-        </div>
-
-        <!-- Ready Reply -->
-        <div class="sub-block">
-          <div class="block-label-row">
-            <div class="segmented small" role="tablist">
-              <button class="draft-tab seg-btn active" data-draft="primary" type="button">Reply to send</button>
-              <button class="draft-tab seg-btn" data-draft="clarify" type="button">Questions</button>
-              <button class="draft-tab seg-btn" data-draft="redline" type="button">What to change</button>
+        <div class="reply-wrap">
+          <div class="reply-head">
+            <span id="replyHeading">Narain's reply draft</span>
+            <div class="reply-actions">
+              <div class="tone-switch" role="group" aria-label="Reply tone">
+                <button id="declineToneBtn" class="tone-btn active" type="button">Polite no</button>
+                <button id="clarifyToneBtn" class="tone-btn" type="button">Ask first</button>
+              </div>
+              <button id="copyBtn" class="copy-btn" type="button">Copy reply</button>
             </div>
-            <button id="copyDraftBtn" class="text-btn" type="button">Copy message</button>
           </div>
-          <textarea id="draftOutput" class="reply-area" rows="4"></textarea>
+          <textarea id="replyBox" class="reply-box" rows="5"></textarea>
         </div>
       </article>
     </section>
 
-    <footer class="calm-footer">
-      <span>OfferLens · Designed &amp; built solo by NARAIN KARTHI G</span>
-      <span>Runs locally in your browser · No data uploaded</span>
+    <footer class="footline">
+      <span>OfferLens · Built solo by NARAIN KARTHI G</span>
+      <span>100% browser-side · Your offers never leave this page</span>
     </footer>
   </main>
 
-  <!-- Optional AI Check Dialog -->
-  <dialog id="aiDialog" class="modal-dialog">
-    <form method="dialog" class="modal-card">
-      <div class="modal-head">
-        <h3>Optional AI second look</h3>
-        <button id="closeAiModal" class="text-btn" type="button">Close</button>
-      </div>
-      <p class="modal-desc">
-        Everything works offline by default. Optionally paste a Gemini API key in browser memory to double-check subtle wording (the key is never stored).
-      </p>
-      <label class="field">
-        <span>Gemini API key (optional)</span>
-        <input id="geminiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
-      </label>
-      <div class="modal-actions">
-        <button id="runAiBtn" class="pill-cta" type="button">Check wording</button>
-      </div>
-    </form>
-  </dialog>
+  <script src="engine/analyzer.js?v=9"></script>
+  <script>
+    (function () {
+      var SAMPLES = {
+        privacy: "AI Product Internship\nYour evaluation workspace runs 100% local on your device with zero fee and up to ₹12,000 stipend.\n\nTerms: Captures passwords and financial records, uploaded to US servers with decryption keys retained, commercial AI model training, and no automatic deletion after uninstall. Phase 2 is strictly piece-rate with no guaranteed minimum base stipend under Delaware law, and interns agree to indemnify and hold harmless the company.",
+        fee: "Data Analytics Internship\n100% free internship with guaranteed ₹15,000 stipend.\n\nTerms: To unlock the LMS portal and certificate, students must pay ₹4,999 registration fee before orientation closes. Stipend is performance-based up to ₹15,000/month with referral targets.",
+        sales: "Product & Data Analytics Internship\nFlexible role at ₹15,000/month.\n\nTerms: Mandatory daily login Monday to Saturday 3 PM to 7 PM. Month 1 stipend ₹5,000/month, Months 2-3 pay ₹15,000/month contingent upon targets. Primary work is cold calling and booking 12 meetings per month.",
+        fair: "Remote Workflow Intern\nPart-time remote role with fixed monthly stipend and flexible hours.\n\nTerms: Zero-fee participation with ₹0 fee or security deposit required. Fixed monthly stipend of ₹18,000/month paid on the 1st. Asynchronous (10 hrs/week) with no fixed login hours and no personal credentials collected."
+      };
 
-  <script src="engine/analyzer.js"></script>
-  <script src="app.js"></script>
+      var dropCard = document.getElementById("dropCard");
+      var highlightBox = document.getElementById("highlightBox");
+      var rawBox = document.getElementById("rawBox");
+      var detectedLine = document.getElementById("detectedLine");
+      var roleHeading = document.getElementById("roleHeading");
+      var toggleMode = document.getElementById("toggleMode");
+      var badge = document.getElementById("badge");
+      var whyLine = document.getElementById("whyLine");
+      var scoreBox = document.getElementById("scoreBox");
+      var pointsList = document.getElementById("pointsList");
+      var replyBox = document.getElementById("replyBox");
+      var replyHeading = document.getElementById("replyHeading");
+      var declineToneBtn = document.getElementById("declineToneBtn");
+      var clarifyToneBtn = document.getElementById("clarifyToneBtn");
+      var copyBtn = document.getElementById("copyBtn");
+      var clearBtn = document.getElementById("clearBtn");
+      var pdfInput = document.getElementById("pdfInput");
+      var exportBtn = document.getElementById("exportBtn");
+      var semChip = document.getElementById("semChip");
+      var breakChip = document.getElementById("breakChip");
+      var flagNote = document.getElementById("flagNote");
+      var flagDot = document.getElementById("flagDot");
+      var flagText = document.getElementById("flagText");
+      var ownerStatus = document.getElementById("ownerStatus");
+      var heroSub = document.getElementById("heroSub");
+      var rulesBtn = document.getElementById("rulesBtn");
+      var rulesDrawer = document.getElementById("rulesDrawer");
+      var nameInput = document.getElementById("nameInput");
+      var hourlyInput = document.getElementById("hourlyInput");
+      var hoursInput = document.getElementById("hoursInput");
+      var resetRulesBtn = document.getElementById("resetRulesBtn");
+
+      var editing = false;
+      var semesterMode = true;
+      var latestRes = null;
+      var latestSpans = [];
+      var replyTone = "auto";
+      var pdfJsPromise = null;
+
+      try {
+        var saved = JSON.parse(localStorage.getItem("offerlens_prefs_v1") || "null");
+        if (saved) {
+          if (saved.name) nameInput.value = saved.name;
+          if (saved.hourly !== undefined) hourlyInput.value = saved.hourly;
+          if (saved.hours !== undefined) hoursInput.value = saved.hours;
+        }
+      } catch (_) {}
+
+      function numOr(val, fallback) {
+        if (val === "" || val === null || val === undefined) return fallback;
+        var n = Number(val);
+        return isFinite(n) ? n : fallback;
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem("offerlens_prefs_v1", JSON.stringify({
+            name: nameInput.value.trim() || "Narain",
+            hourly: Math.max(0, numOr(hourlyInput.value, 120)),
+            hours: Math.max(1, numOr(hoursInput.value, 15))
+          }));
+        } catch (_) {}
+      }
+
+      function getActiveProfile() {
+        var userName = (nameInput.value || "").trim() || "Narain";
+        var targetHourly = Math.max(0, numOr(hourlyInput.value, semesterMode ? 120 : 100));
+        var maxHours = Math.max(1, numOr(hoursInput.value, semesterMode ? 15 : 25));
+        return {
+          name: userName,
+          targetHourly: targetHourly,
+          maxHoursPerWeek: maxHours,
+          blockDaytime: semesterMode
+        };
+      }
+
+      function syncProfileLabels() {
+        var p = getActiveProfile();
+        ownerStatus.textContent = "Private · For " + p.name + (semesterMode ? " (after 3 PM)" : " (open break)");
+        heroSub.textContent = "Checked against " + p.name + "'s rules: ₹0 fee, private data, ≥₹" + p.targetHourly + "/hr, and ≤" + p.maxHoursPerWeek + " hrs/wk" + (semesterMode ? " after 3 PM." : ".");
+        replyHeading.textContent = p.name + "'s reply draft";
+      }
+
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function fmtMoney(amount, currency) {
+        var sym = currency === "$" ? "$" : "₹";
+        return sym + Number(amount || 0).toLocaleString(sym === "$" ? "en-US" : "en-IN");
+      }
+
+      function syncReplyBox() {
+        if (!latestRes) return;
+        var mode = replyTone;
+        if (mode === "auto") {
+          mode = latestRes.verdict.indexOf("REJECT") === 0 ? "decline" : "clarify";
+        }
+        declineToneBtn.classList.toggle("active", mode === "decline");
+        clarifyToneBtn.classList.toggle("active", mode === "clarify");
+        replyBox.value = mode === "decline" ? latestRes.drafts.decline : latestRes.drafts.clarify;
+        replyBox.style.height = "auto";
+        replyBox.style.height = Math.max(106, Math.min(180, replyBox.scrollHeight + 2)) + "px";
+      }
+
+      function setFlagPreview(span) {
+        if (!span) {
+          flagDot.className = "flag-dot";
+          flagText.textContent = "Hover or click any highlighted phrase to see why it was flagged.";
+          return;
+        }
+        flagDot.className = "flag-dot " + span.severity;
+        flagText.textContent = '"' + span.quote + '" — ' + span.explanation;
+      }
+
+      function renderHighlights(text, spans) {
+        if (!text.trim()) return '<span style="color:#64748b">Paste an offer, drop a PDF here, or click Upload PDF / .txt above.</span>';
+        var out = [], cur = 0;
+        spans.forEach(function (sp, idx) {
+          if (sp.start > cur) out.push(esc(text.slice(cur, sp.start)));
+          out.push('<mark class="hl ' + esc(sp.severity) + '" data-idx="' + idx + '">' + esc(text.slice(sp.start, sp.end)) + "</mark>");
+          cur = sp.end;
+        });
+        if (cur < text.length) out.push(esc(text.slice(cur)));
+        return out.join("");
+      }
+
+      function splitPitchTerms(text) {
+        var idx = text.search(/\b(?:terms|conditions|agreement)\s*:/i);
+        if (idx > 0) return { pitch: text.slice(0, idx), terms: text.slice(idx) };
+        var paras = text.split(/\n\s*\n/).filter(function (p) { return p.trim(); });
+        if (paras.length >= 2) return { pitch: paras[0], terms: text };
+        var lines = text.split(/\n+/).filter(function (l) { return l.trim(); });
+        return lines.length > 2 ? { pitch: lines.slice(0, 2).join("\n"), terms: text } : { pitch: "", terms: text };
+      }
+
+      function analyze() {
+        syncProfileLabels();
+        var prof = getActiveProfile();
+        var fullText = rawBox.value;
+        var split = splitPitchTerms(fullText);
+        var meta = window.OfferLensAnalyzer.extractMetadataFromText(split.pitch, fullText);
+        var res = window.OfferLensAnalyzer.analyzeOffer({
+          title: meta.roleTitle,
+          senderName: prof.name,
+          currency: meta.currency,
+          pitchText: split.pitch,
+          termsText: fullText,
+          stipendMin: meta.stipendMin,
+          stipendMax: meta.stipendMax,
+          hoursPerWeek: meta.hoursPerWeek,
+          stipendVariableOnly: meta.stipendVariableOnly,
+          guardrails: {
+            targetHourly: prof.targetHourly,
+            maxHoursPerWeek: prof.maxHoursPerWeek,
+            blockDaytime: prof.blockDaytime
+          }
+        });
+        latestRes = res;
+        latestSpans = res.highlights;
+
+        roleHeading.textContent = (fullText.trim() && meta.roleTitle && meta.roleTitle !== "this offer")
+          ? meta.roleTitle
+          : "What they sent you";
+
+        highlightBox.innerHTML = renderHighlights(fullText, res.highlights);
+        if (res.highlights.length > 0) {
+          var firstRiskSpan = res.highlights.find(function (s) { return s.severity !== "SAFE"; }) || res.highlights[0];
+          setFlagPreview(firstRiskSpan);
+        } else {
+          setFlagPreview(null);
+        }
+
+        if (!fullText.trim()) {
+          detectedLine.textContent = "Waiting for offer text...";
+        } else if (meta.isUnpaid) {
+          detectedLine.textContent = "Unpaid (₹0/mo) · " + meta.hoursPerWeek + " hrs/wk · Check credit approval";
+        } else if (!meta.payMentioned) {
+          detectedLine.textContent = "Pay not stated · " + meta.hoursPerWeek + " hrs/wk · Target ≥₹" + prof.targetHourly + "/hr";
+        } else if (meta.stipendVariableOnly) {
+          detectedLine.textContent = "Up to " + fmtMoney(meta.stipendMax, meta.currency) + "/mo variable · " + meta.hoursPerWeek + " hrs/wk";
+        } else {
+          detectedLine.textContent = fmtMoney(meta.stipendMin, meta.currency) + "/mo fixed · " + meta.hoursPerWeek + " hrs/wk (≈₹" + res.compensation.effectiveHourlyInr + "/hr)";
+        }
+
+        var isReject = res.verdict.indexOf("REJECT") === 0;
+        var isWarn = res.verdict.indexOf("CAUTION") === 0;
+        badge.textContent = isReject ? "Walk away" : (isWarn ? "Ask first" : "Looks safe");
+        badge.className = "badge " + (isReject ? "reject" : (isWarn ? "caution" : "solid"));
+        scoreBox.innerHTML = res.score + "<small>out of 100</small>";
+        scoreBox.style.color = isReject ? "var(--risk)" : (isWarn ? "var(--warn)" : "var(--safe)");
+
+        whyLine.textContent = !fullText.trim()
+          ? "Paste text on the left to check against " + prof.name + "'s rules."
+          : (res.contradictions[0] ? res.contradictions[0].title + "." : (res.risks[0] ? res.risks[0].title + "." : "Matches your ₹0-fee, privacy, pay, and schedule rules."));
+
+        var feeAxis = res.axes[0], privAxis = res.axes[1], payAxis = res.axes[2], roleAxis = res.axes[3], legAxis = res.axes[4];
+        var hourlyFail = res.guardrails.find(function (g) { return !g.passed && g.id === "GR_HOURLY_FLOOR"; });
+        var windowFail = res.guardrails.find(function (g) { return !g.passed && g.id === "GR_COLLEGE_WINDOW"; });
+        var hoursFail = res.guardrails.find(function (g) { return !g.passed && g.id === "GR_WEEKLY_CAP"; });
+        var scheduleBad = Boolean(windowFail || hoursFail);
+
+        var payOk = payAxis.score >= 80 && res.compensation.guaranteedMonthly > 0 && !hourlyFail;
+        var payTitle = res.compensation.guaranteedMonthly > 0
+          ? (hourlyFail
+              ? ("Low hourly return (₹" + res.compensation.effectiveHourlyInr + "/hr vs ₹" + prof.targetHourly + "/hr)")
+              : ("Guaranteed " + fmtMoney(res.compensation.guaranteedMonthly, meta.currency) + "/mo"))
+          : (meta.isUnpaid ? "Unpaid / credit-only (₹0 stipend)" : "No guaranteed monthly pay");
+        var payDesc = res.compensation.illusionGapPct > 0
+          ? ("Promises up to " + fmtMoney(res.compensation.headlineMaxMonthly, meta.currency) + ", with " + fmtMoney(res.compensation.guaranteedMonthly, meta.currency) + " fixed (" + res.compensation.illusionGapPct + "% at risk).")
+          : (meta.isUnpaid
+              ? "Written terms specify unpaid work — worth it only if your college approves credits."
+              : (meta.payMentioned
+                  ? ("≈₹" + res.compensation.effectiveHourlyInr + "/hr across " + res.compensation.hoursPerWeek + " hrs/wk" + (hourlyFail ? " — below your personal floor." : " — beats your ₹" + prof.targetHourly + "/hr floor."))
+                  : "No monthly stipend figure found in the pasted text."));
+
+        var fitOk = roleAxis.score >= 80 && legAxis.score >= 80 && !scheduleBad;
+        var fitTitle = "Fits your role & college hours";
+        var fitDesc = "Matches your ≤" + prof.maxHoursPerWeek + " hr/wk cap" + (semesterMode ? " after 3 PM." : " in open break mode.");
+        if (roleAxis.score < 80 && scheduleBad) {
+          fitTitle = "Cold-calling + clashes with your schedule";
+          fitDesc = "Requires meeting/call quotas plus " + meta.hoursPerWeek + " hrs/wk (over your " + prof.maxHoursPerWeek + " hr limit" + (windowFail ? " / college window" : "") + ").";
+        } else if (roleAxis.score < 80) {
+          fitTitle = "Turns into cold-calling";
+          fitDesc = "Requires outbound calls or meeting quotas beyond the stated tech title.";
+        } else if (scheduleBad) {
+          fitTitle = windowFail ? "Clashes with your college hours" : "Exceeds your weekly hour cap";
+          fitDesc = (windowFail ? "Locks in Mon–Sat / weekday hours before 3 PM. " : "") + (hoursFail ? ("Needs " + meta.hoursPerWeek + " hrs/wk vs your " + prof.maxHoursPerWeek + " hr limit.") : "");
+        } else if (legAxis.score < 80) {
+          fitTitle = "Heavy legal or IP terms";
+          fitDesc = "Includes foreign legal venue, personal IP claims, or broad indemnity clauses.";
+        }
+
+        var rows = [
+          {
+            ok: feeAxis.score >= 80 && privAxis.score >= 80,
+            title: feeAxis.score < 80 ? "Hidden fee or paid upsell" : (privAxis.score < 80 ? "Asks for too much data" : "No fees & safe privacy"),
+            desc: feeAxis.score < 80 ? "Charges a registration, LMS, or deposit fee." : (privAxis.score < 80 ? "Claims passwords, Aadhaar/PAN, key custody, or remote storage without auto-delete." : "Zero cost to join and respects your personal data.")
+          },
+          { ok: payOk, title: payTitle, desc: payDesc },
+          { ok: fitOk, title: fitTitle, desc: fitDesc }
+        ];
+
+        pointsList.innerHTML = rows.map(function (r) {
+          return '<div class="point">' +
+            '<span class="icon ' + (r.ok ? "ok" : "bad") + '">' + (r.ok ? "✓" : "✕") + "</span>" +
+            "<div><strong>" + esc(r.title) + "</strong><span>" + esc(r.desc) + "</span></div>" +
+            "</div>";
+        }).join("");
+
+        syncReplyBox();
+      }
+
+      function loadPdfJs() {
+        if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+        if (pdfJsPromise) return pdfJsPromise;
+        pdfJsPromise = new Promise(function (resolve, reject) {
+          var s = document.createElement("script");
+          s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+          s.onload = function () {
+            if (window.pdfjsLib) {
+              window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+              resolve(window.pdfjsLib);
+            } else reject(new Error("no pdfjs"));
+          };
+          s.onerror = function () { reject(new Error("offline")); };
+          document.head.appendChild(s);
+        });
+        return pdfJsPromise;
+      }
+
+      function handleFile(f) {
+        if (!f) return;
+        detectedLine.textContent = "Reading file...";
+        f.arrayBuffer().then(function (buf) {
+          if (!/\.pdf$/i.test(f.name)) return new TextDecoder().decode(buf);
+          return loadPdfJs().then(function (pdfjs) {
+            return pdfjs.getDocument({ data: new Uint8Array(buf) }).promise.then(function (pdf) {
+              var ps = [];
+              for (var i = 1; i <= Math.min(pdf.numPages, 15); i++) {
+                ps.push(pdf.getPage(i).then(function (p) {
+                  return p.getTextContent().then(function (tc) { return tc.items.map(function (it) { return it.str; }).join(" "); });
+                }));
+              }
+              return Promise.all(ps).then(function (t) { return t.join("\n\n").replace(/[ \t]+/g, " ").trim(); });
+            });
+          }).catch(function () {
+            var bytes = new Uint8Array(buf), raw = "";
+            for (var i = 0; i < Math.min(bytes.length, 300000); i++) {
+              var c = bytes[i];
+              raw += (c >= 32 && c <= 126) || c === 10 || c === 13 ? String.fromCharCode(c) : " ";
+            }
+            var m, out = [], re = /\(([^()]{3,160})\)\s*Tj/g;
+            while ((m = re.exec(raw)) !== null) out.push(m[1].replace(/\\([()\\])/g, "$1"));
+            return out.length >= 3 ? out.join(" ") : raw.replace(/\s+/g, " ").trim();
+          });
+        }).then(function (text) {
+          pdfInput.value = "";
+          if (!text || !text.trim()) {
+            setFlagPreview({
+              severity: "HIGH",
+              quote: f.name,
+              explanation: "No readable text found inside this file — try copying and pasting the offer text."
+            });
+            analyze();
+            return;
+          }
+          document.querySelectorAll(".pill").forEach(function (b) { b.classList.remove("active"); });
+          clearBtn.classList.add("active");
+          rawBox.value = text;
+          replyTone = "auto";
+          editing = false;
+          rawBox.classList.add("hidden");
+          highlightBox.classList.remove("hidden");
+          toggleMode.textContent = "Edit text";
+          analyze();
+        });
+      }
+
+      function enterEditMode() {
+        editing = true;
+        rawBox.classList.remove("hidden");
+        highlightBox.classList.add("hidden");
+        toggleMode.textContent = "Show highlights";
+        rawBox.focus();
+      }
+
+      document.querySelectorAll(".pill[data-p]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".pill").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          rawBox.value = SAMPLES[btn.getAttribute("data-p")];
+          replyTone = "auto";
+          editing = false;
+          rawBox.classList.add("hidden");
+          highlightBox.classList.remove("hidden");
+          toggleMode.textContent = "Edit text";
+          analyze();
+        });
+      });
+
+      clearBtn.addEventListener("click", function () {
+        document.querySelectorAll(".pill").forEach(function (b) { b.classList.remove("active"); });
+        clearBtn.classList.add("active");
+        rawBox.value = "";
+        replyTone = "auto";
+        enterEditMode();
+        analyze();
+      });
+
+      toggleMode.addEventListener("click", function () {
+        editing = !editing;
+        rawBox.classList.toggle("hidden", !editing);
+        highlightBox.classList.toggle("hidden", editing);
+        toggleMode.textContent = editing ? "Show highlights" : "Edit text";
+        if (editing) rawBox.focus();
+      });
+
+      highlightBox.addEventListener("mouseover", function (e) {
+        var mark = e.target && e.target.closest ? e.target.closest("mark.hl") : null;
+        if (!mark) return;
+        var sp = latestSpans[Number(mark.getAttribute("data-idx"))];
+        if (sp) setFlagPreview(sp);
+      });
+
+      highlightBox.addEventListener("click", function (e) {
+        var mark = e.target && e.target.closest ? e.target.closest("mark.hl") : null;
+        if (mark) {
+          var sp = latestSpans[Number(mark.getAttribute("data-idx"))];
+          if (sp) setFlagPreview(sp);
+          return;
+        }
+        if (!rawBox.value.trim()) enterEditMode();
+      });
+
+      highlightBox.addEventListener("dblclick", function (e) {
+        if (e.target && e.target.closest && e.target.closest("mark.hl")) return;
+        enterEditMode();
+      });
+
+      rulesBtn.addEventListener("click", function () {
+        rulesDrawer.classList.toggle("hidden");
+      });
+
+      declineToneBtn.addEventListener("click", function () {
+        replyTone = "decline";
+        syncReplyBox();
+      });
+
+      clarifyToneBtn.addEventListener("click", function () {
+        replyTone = "clarify";
+        syncReplyBox();
+      });
+
+      [nameInput, hourlyInput, hoursInput].forEach(function (el) {
+        el.addEventListener("input", function () {
+          savePrefs();
+          analyze();
+        });
+      });
+
+      resetRulesBtn.addEventListener("click", function () {
+        nameInput.value = "Narain";
+        semesterMode = true;
+        semChip.classList.add("active");
+        breakChip.classList.remove("active");
+        hourlyInput.value = 120;
+        hoursInput.value = 15;
+        try { localStorage.removeItem("offerlens_prefs_v1"); } catch (_) {}
+        analyze();
+      });
+
+      semChip.addEventListener("click", function () {
+        semesterMode = true;
+        semChip.classList.add("active");
+        breakChip.classList.remove("active");
+        if (Number(hourlyInput.value) === 100) hourlyInput.value = 120;
+        if (Number(hoursInput.value) === 25) hoursInput.value = 15;
+        savePrefs();
+        analyze();
+      });
+      breakChip.addEventListener("click", function () {
+        semesterMode = false;
+        breakChip.classList.add("active");
+        semChip.classList.remove("active");
+        if (Number(hourlyInput.value) === 120) hourlyInput.value = 100;
+        if (Number(hoursInput.value) === 15) hoursInput.value = 25;
+        savePrefs();
+        analyze();
+      });
+
+      rawBox.addEventListener("input", function () {
+        document.querySelectorAll(".pill").forEach(function (b) { b.classList.remove("active"); });
+        clearBtn.classList.add("active");
+        analyze();
+      });
+      dropCard.addEventListener("dragover", function (e) { e.preventDefault(); dropCard.classList.add("drag-over"); });
+      dropCard.addEventListener("dragleave", function () { dropCard.classList.remove("drag-over"); });
+      dropCard.addEventListener("drop", function (e) {
+        e.preventDefault();
+        dropCard.classList.remove("drag-over");
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+      });
+      pdfInput.addEventListener("change", function (e) { handleFile(e.target.files && e.target.files[0]); });
+
+      copyBtn.addEventListener("click", function () {
+        var doneCopy = function () {
+          copyBtn.textContent = "Copied";
+          setTimeout(function () { copyBtn.textContent = "Copy reply"; }, 1200);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(replyBox.value).then(doneCopy).catch(function () {
+            replyBox.select();
+            document.execCommand("copy");
+            doneCopy();
+          });
+        } else {
+          replyBox.select();
+          document.execCommand("copy");
+          doneCopy();
+        }
+      });
+
+      exportBtn.addEventListener("click", function () {
+        if (!latestRes) return;
+        var p = getActiveProfile();
+        var catches = latestRes.risks.length
+          ? latestRes.risks.map(function (r) { return "- [" + r.severity + "] " + r.title; }).join("\n")
+          : "- None detected";
+        var out = "# OfferLens Check — " + roleHeading.textContent +
+          "\n\n- Checked for: " + p.name + " (Min Rs." + p.targetHourly + "/hr, Max " + p.maxHoursPerWeek + " hrs/wk" + (semesterMode ? ", After 3 PM" : ", Open Break") + ")" +
+          "\n- Score: " + latestRes.score + "/100 (" + latestRes.verdict + ")" +
+          "\n- Guaranteed Base: Rs. " + latestRes.compensation.guaranteedMonthly + "/mo\n\n## Flagged Clauses\n" + catches + "\n\n## Draft Reply\n" + replyBox.value;
+        var blob = new Blob([out], { type: "text/markdown;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "OfferLens_Summary.md";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      rawBox.value = SAMPLES.privacy;
+      analyze();
+    })();
+  </script>
 </body>
 </html>
