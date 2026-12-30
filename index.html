@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OfferLens — Clause-by-Clause Internship & Contract X-Ray</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="prism-top-rule" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <span class="prism-dot"></span>
+      </div>
+      <div>
+        <div class="brand-title">OFFERLENS <span class="mono tag-v">v1.0</span></div>
+        <div class="brand-sub">Clause-by-Clause Student Internship &amp; Remote Contract X-Ray</div>
+      </div>
+    </div>
+
+    <div class="presets-wrap" role="group" aria-label="Sample contract scenarios">
+      <span class="meta-label">PRESETS:</span>
+      <button class="preset-btn active" data-preset="privacyTrap" type="button">Privacy Trap</button>
+      <button class="preset-btn" data-preset="feeUpsell" type="button">Fee Accelerator</button>
+      <button class="preset-btn" data-preset="salesBait" type="button">Sales Bait</button>
+      <button class="preset-btn" data-preset="cleanOffer" type="button">Fair Zero-Fee</button>
+    </div>
+
+    <div class="header-actions">
+      <label class="ghost-btn" for="fileUpload">Load .txt/.md</label>
+      <input id="fileUpload" type="file" accept=".txt,.md,.csv,.log" hidden />
+      <button id="aiModalBtn" class="ghost-btn" type="button">AI Second Pass</button>
+      <button id="exportBtn" class="primary-btn" type="button">Export Audit (.md)</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: Metadata, Input Editor & Interactive Annotated X-Ray -->
+    <section class="panel left-panel">
+      <div class="panel-head">
+        <div class="mode-tabs" role="tablist">
+          <button id="tabXray" class="tab-btn active" type="button" role="tab" aria-selected="true">Annotated X-Ray</button>
+          <button id="tabEdit" class="tab-btn" type="button" role="tab" aria-selected="false">Edit Pitch &amp; Terms</button>
+        </div>
+        <span class="mono subtle-stat" id="charStats">0 chars scanned</span>
+      </div>
+
+      <div class="meta-grid">
+        <label class="field">
+          <span>ROLE / OFFER</span>
+          <input id="roleTitle" type="text" placeholder="e.g. AI Product Intern" />
+        </label>
+        <label class="field">
+          <span>MIN BASE (₹/MO)</span>
+          <input id="stipendMin" type="number" min="0" step="500" />
+        </label>
+        <label class="field">
+          <span>MAX HEADLINE (₹/MO)</span>
+          <input id="stipendMax" type="number" min="0" step="500" />
+        </label>
+        <label class="field">
+          <span>HOURS / WEEK</span>
+          <input id="hoursPerWeek" type="number" min="1" max="80" />
+        </label>
+        <label class="toggle-field">
+          <input id="variableOnly" type="checkbox" />
+          <span>Performance / Variable Only</span>
+        </label>
+      </div>
+
+      <!-- Annotated X-Ray View -->
+      <div id="xrayView" class="view-pane active">
+        <div class="sub-banner">
+          <span class="mono">PITCH SNAPSHOT</span>
+          <span class="hint">Contradictions against written terms trigger red alerts automatically.</span>
+        </div>
+        <div id="pitchPreview" class="pitch-box"></div>
+
+        <div class="sub-banner">
+          <span class="mono">CONTRACT / FINE PRINT EVIDENCE</span>
+          <span class="hint">Click any highlighted clause or right-hand card to inspect risk weight.</span>
+        </div>
+        <article id="annotatedTerms" class="annotated-doc"></article>
+      </div>
+
+      <!-- Raw Edit View -->
+      <div id="editView" class="view-pane">
+        <label class="editor-block">
+          <span class="mono">RECRUITER PITCH / HEADLINE PROMISES</span>
+          <textarea id="pitchInput" rows="4" placeholder="Paste recruiter WhatsApp/email claims (e.g. '100% local, ₹0 fee, ₹15k fixed stipend')..."></textarea>
+        </label>
+        <label class="editor-block grow">
+          <span class="mono">WRITTEN AGREEMENT / TERMS / FULL JD</span>
+          <textarea id="termsInput" rows="14" placeholder="Paste the Terms of Service, Agreement PDF text, or full internship description..."></textarea>
+        </label>
+      </div>
+    </section>
+
+    <!-- Right Column: Score, Verdict, Contradictions, Findings & Action Draft -->
+    <section class="panel right-panel">
+      <div class="verdict-card" id="verdictCard">
+        <div class="score-ring">
+          <div class="score-num mono" id="scoreNum">--</div>
+          <div class="score-cap">SAFETY / 100</div>
+        </div>
+        <div class="verdict-meta">
+          <div id="verdictBadge" class="verdict-badge">ANALYZING</div>
+          <div class="kpi-strip">
+            <div class="kpi">
+              <span class="kpi-label">GUARANTEED / MO</span>
+              <strong id="kpiGuaranteed" class="mono">₹0</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">FLOOR HOURLY</span>
+              <strong id="kpiHourly" class="mono">₹0/hr</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">MISMATCHES</span>
+              <strong id="kpiContradictions" class="mono">0</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">CRITICAL FLAGS</span>
+              <strong id="kpiCritical" class="mono">0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="contradictionsSection" class="section-block hidden">
+        <h2 class="section-title">PITCH VS. FINE-PRINT CONTRADICTIONS</h2>
+        <div id="contradictionsList" class="card-stack"></div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head-row">
+          <h2 class="section-title">FORENSIC CLAUSE FINDINGS</h2>
+          <span id="findingsCount" class="mono count-pill">0</span>
+        </div>
+        <div id="findingsList" class="card-stack"></div>
+      </div>
+
+      <div id="aiResultSection" class="section-block hidden">
+        <div class="section-head-row">
+          <h2 class="section-title">BYO-KEY AI DEEP AUDIT</h2>
+          <span id="aiStatusTag" class="mono count-pill">READY</span>
+        </div>
+        <div id="aiResultBody" class="ai-box"></div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head-row">
+          <h2 class="section-title">READY-TO-SEND RESPONSE DRAFT</h2>
+          <button id="copyDraftBtn" class="mini-btn" type="button">Copy Reply</button>
+        </div>
+        <textarea id="draftOutput" class="draft-box" rows="5"></textarea>
+      </div>
+    </section>
+  </main>
+
+  <!-- Optional BYO-Key AI Second Opinion Modal -->
+  <dialog id="aiDialog" class="modal-dialog">
+    <form method="dialog" class="modal-card">
+      <div class="modal-head">
+        <h3>Optional BYO-Key AI Second Pass</h3>
+        <button id="closeAiModal" class="mini-btn" type="button">Close</button>
+      </div>
+      <p class="modal-desc">
+        OfferLens runs 100% deterministically in your browser with zero external calls. Optionally run a live Gemini Flash audit strictly from browser memory (key is never saved or transmitted elsewhere).
+      </p>
+      <label class="field">
+        <span>GEMINI API KEY (MEMORY ONLY)</span>
+        <input id="geminiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
+      </label>
+      <div class="modal-actions">
+        <button id="runAiBtn" class="primary-btn" type="button">Run Deep Clause Check</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="engine/analyzer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
