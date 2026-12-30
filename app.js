@@ -63,6 +63,11 @@
     stipendMax: document.getElementById("stipendMax"),
     hoursPerWeek: document.getElementById("hoursPerWeek"),
     variableOnly: document.getElementById("variableOnly"),
+    grHourly: document.getElementById("grHourly"),
+    grHours: document.getElementById("grHours"),
+    grDaytime: document.getElementById("grDaytime"),
+    profileSemesterBtn: document.getElementById("profileSemesterBtn"),
+    profileBreakBtn: document.getElementById("profileBreakBtn"),
     pitchInput: document.getElementById("pitchInput"),
     termsInput: document.getElementById("termsInput"),
     pitchPreview: document.getElementById("pitchPreview"),
@@ -72,8 +77,10 @@
     verdictBadge: document.getElementById("verdictBadge"),
     kpiGuaranteed: document.getElementById("kpiGuaranteed"),
     kpiHourly: document.getElementById("kpiHourly"),
+    kpiIllusion: document.getElementById("kpiIllusion"),
     kpiContradictions: document.getElementById("kpiContradictions"),
-    kpiCritical: document.getElementById("kpiCritical"),
+    axisBars: document.getElementById("axisBars"),
+    guardrailList: document.getElementById("guardrailList"),
     contradictionsSection: document.getElementById("contradictionsSection"),
     contradictionsList: document.getElementById("contradictionsList"),
     findingsCount: document.getElementById("findingsCount"),
@@ -97,6 +104,7 @@
   };
 
   var latestReport = null;
+  var activeDraftMode = "primary";
 
   function escapeHtml(str) {
     return String(str)
@@ -134,6 +142,11 @@
     setTimeout(function () { target.classList.remove("flash"); }, 1400);
   }
 
+  function renderDraftBox() {
+    if (!latestReport) return;
+    els.draftOutput.value = latestReport.drafts[activeDraftMode] || latestReport.actionDraft;
+  }
+
   function runAudit() {
     var payload = {
       title: els.roleTitle.value,
@@ -142,11 +155,16 @@
       hoursPerWeek: els.hoursPerWeek.value,
       stipendVariableOnly: els.variableOnly.checked,
       pitchText: els.pitchInput.value,
-      termsText: els.termsInput.value
+      termsText: els.termsInput.value,
+      guardrails: {
+        targetHourly: els.grHourly.value,
+        maxHoursPerWeek: els.grHours.value,
+        blockDaytime: els.grDaytime.checked
+      }
     };
     latestReport = window.OfferLensAnalyzer.analyzeOffer(payload);
 
-    els.charStats.textContent = payload.termsText.length + " chars · " + latestReport.highlights.length + " clauses tagged";
+    els.charStats.textContent = latestReport.clausesScanned + " clauses · " + latestReport.highlights.length + " evidence spans";
     els.pitchPreview.textContent = payload.pitchText.trim() || "(No separate recruiter pitch provided)";
     els.annotatedTerms.innerHTML = renderAnnotatedText(payload.termsText, latestReport.highlights);
 
@@ -162,8 +180,22 @@
 
     els.kpiGuaranteed.textContent = "₹" + latestReport.compensation.guaranteedMonthly.toLocaleString("en-IN");
     els.kpiHourly.textContent = "₹" + latestReport.compensation.effectiveHourlyFloor + "/hr";
+    els.kpiIllusion.textContent = latestReport.compensation.illusionGapPct + "%";
     els.kpiContradictions.textContent = latestReport.summaryStats.contradictionCount;
-    els.kpiCritical.textContent = latestReport.summaryStats.criticalCount;
+
+    els.axisBars.innerHTML = latestReport.axes.map(function (ax) {
+      return '<div class="axis-row">' +
+        '<div class="axis-head"><span>' + escapeHtml(ax.label) + '</span><strong class="mono">' + ax.score + '%</strong></div>' +
+        '<div class="axis-track"><div class="axis-fill ' + ax.tier + '" style="width:' + ax.score + '%"></div></div>' +
+        "</div>";
+    }).join("");
+
+    els.guardrailList.innerHTML = latestReport.guardrails.map(function (g) {
+      return '<div class="gr-item">' +
+        '<span class="gr-dot ' + (g.passed ? "pass" : "fail") + '"></span>' +
+        "<span>" + escapeHtml(g.title) + "</span>" +
+        "</div>";
+    }).join("");
 
     if (latestReport.contradictions.length > 0) {
       els.contradictionsSection.classList.remove("hidden");
@@ -184,7 +216,7 @@
     var allCards = latestReport.risks.concat(latestReport.positives);
     els.findingsCount.textContent = allCards.length;
     if (allCards.length === 0) {
-      els.findingsList.innerHTML = '<div class="finding-card"><div class="finding-desc">No matching risk or verification markers detected yet. Paste full terms to run X-Ray.</div></div>';
+      els.findingsList.innerHTML = '<div class="finding-card"><div class="finding-desc">No risk or safe markers matched yet. Paste full terms to run X-Ray.</div></div>';
     } else {
       els.findingsList.innerHTML = allCards.map(function (item) {
         var delta = item.kind === "SAFE" ? ("+" + item.bonus) : ("-" + item.weight);
@@ -199,7 +231,7 @@
       }).join("");
     }
 
-    els.draftOutput.value = latestReport.actionDraft;
+    renderDraftBox();
   }
 
   function loadPreset(key) {
@@ -218,6 +250,16 @@
     runAudit();
   }
 
+  function applyGuardrailProfile(mode) {
+    var isSem = mode === "semester";
+    els.profileSemesterBtn.classList.toggle("active", isSem);
+    els.profileBreakBtn.classList.toggle("active", !isSem);
+    els.grHourly.value = isSem ? 120 : 100;
+    els.grHours.value = isSem ? 15 : 25;
+    els.grDaytime.checked = isSem;
+    runAudit();
+  }
+
   function setMode(mode) {
     var isXray = mode === "xray";
     els.tabXray.classList.toggle("active", isXray);
@@ -229,24 +271,20 @@
   function exportMarkdownReport() {
     if (!latestReport) return;
     var lines = [
-      "# OfferLens Risk Audit Report",
+      "# OfferLens 5-Axis Risk Audit Report",
       "",
       "- **Offer:** " + (els.roleTitle.value || "Untitled Opportunity"),
       "- **Safety & ROI Score:** " + latestReport.score + " / 100 (" + latestReport.verdict + ")",
-      "- **Guaranteed Base:** Rs. " + latestReport.compensation.guaranteedMonthly + "/mo (" + latestReport.compensation.hoursPerWeek + " hrs/wk -> Rs. " + latestReport.compensation.effectiveHourlyFloor + "/hr)",
+      "- **Guaranteed Base:** Rs. " + latestReport.compensation.guaranteedMonthly + "/mo (" + latestReport.compensation.hoursPerWeek + " hrs/wk -> Rs. " + latestReport.compensation.effectiveHourlyFloor + "/hr | Pay Illusion: " + latestReport.compensation.illusionGapPct + "%)",
       "",
-      "## Contradictions",
-      latestReport.contradictions.length ? latestReport.contradictions.map(function (c) {
-        return "- **[" + c.severity + "]** " + c.title + ' (Pitch: "' + c.pitchQuote + '" vs Terms: "' + c.termsQuote + '")';
-      }).join("\n") : "- None detected",
+      "## 5-Axis Profile",
+      latestReport.axes.map(function (a) { return "- **" + a.label + ":** " + a.score + "/100 (" + a.tier + ")"; }).join("\n"),
       "",
-      "## Flagged Clauses",
-      latestReport.risks.length ? latestReport.risks.map(function (r) {
-        return '- **[' + r.severity + ']** ' + r.title + ' -> Quoted: "' + r.spans[0].quote + '"';
-      }).join("\n") : "- Zero critical/high red flags",
+      "## Student Guardrail Checks",
+      latestReport.guardrails.map(function (g) { return "- [" + (g.passed ? "PASS" : "FAIL") + "] " + g.title; }).join("\n"),
       "",
-      "## Drafted Response",
-      "```text\n" + els.draftOutput.value + "\n```"
+      "## Contract Redlines",
+      latestReport.drafts.redline
     ];
     var blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
     var a = document.createElement("a");
@@ -261,10 +299,10 @@
     if (!apiKey) return;
     els.aiResultSection.classList.remove("hidden");
     els.aiStatusTag.textContent = "RUNNING...";
-    els.aiResultBody.textContent = "Auditing hidden ambiguities against deterministic findings...";
+    els.aiResultBody.textContent = "Auditing subtle ambiguities against 5-axis findings...";
     els.aiDialog.close();
 
-    var prompt = "Review this internship pitch and agreement concisely (4 bullets max, zero fluff): identify any subtle ambiguity, hidden cost, or unfair clause not already obvious.\n\nPITCH:\n" +
+    var prompt = "Review this internship pitch and agreement concisely (4 bullets max, zero fluff): identify subtle ambiguity, hidden cost, or unfair clause.\n\nPITCH:\n" +
       els.pitchInput.value.slice(0, 1200) + "\n\nTERMS:\n" + els.termsInput.value.slice(0, 3500);
 
     fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(apiKey), {
@@ -282,17 +320,25 @@
       })
       .catch(function (err) {
         els.aiStatusTag.textContent = "FALLBACK";
-        els.aiResultBody.textContent = "AI call skipped/failed (" + err.message + "). Deterministic Clause X-Ray above remains complete.";
+        els.aiResultBody.textContent = "AI call skipped/failed (" + err.message + "). Deterministic 5-Axis X-Ray above remains complete.";
       });
   }
 
-  // Event wiring
   document.querySelectorAll(".preset-btn").forEach(function (btn) {
     btn.addEventListener("click", function () { loadPreset(btn.getAttribute("data-preset")); });
   });
+  document.querySelectorAll(".draft-tab").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      activeDraftMode = btn.getAttribute("data-draft");
+      document.querySelectorAll(".draft-tab").forEach(function (b) { b.classList.toggle("active", b === btn); });
+      renderDraftBox();
+    });
+  });
+  els.profileSemesterBtn.addEventListener("click", function () { applyGuardrailProfile("semester"); });
+  els.profileBreakBtn.addEventListener("click", function () { applyGuardrailProfile("break"); });
   els.tabXray.addEventListener("click", function () { setMode("xray"); });
   els.tabEdit.addEventListener("click", function () { setMode("edit"); });
-  [els.roleTitle, els.stipendMin, els.stipendMax, els.hoursPerWeek, els.variableOnly, els.pitchInput, els.termsInput].forEach(function (el) {
+  [els.roleTitle, els.stipendMin, els.stipendMax, els.hoursPerWeek, els.variableOnly, els.grHourly, els.grHours, els.grDaytime, els.pitchInput, els.termsInput].forEach(function (el) {
     el.addEventListener("input", runAudit);
     el.addEventListener("change", runAudit);
   });
@@ -317,7 +363,7 @@
   els.copyDraftBtn.addEventListener("click", function () {
     navigator.clipboard.writeText(els.draftOutput.value);
     els.copyDraftBtn.textContent = "Copied";
-    setTimeout(function () { els.copyDraftBtn.textContent = "Copy Reply"; }, 1200);
+    setTimeout(function () { els.copyDraftBtn.textContent = "Copy"; }, 1200);
   });
   els.aiModalBtn.addEventListener("click", function () { els.aiDialog.showModal(); });
   els.closeAiModal.addEventListener("click", function () { els.aiDialog.close(); });

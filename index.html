@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OfferLens — Clause-by-Clause Internship & Contract X-Ray</title>
+  <title>OfferLens — 5-Axis Internship &amp; Remote Contract Risk X-Ray</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -18,8 +18,8 @@
         <span class="prism-dot"></span>
       </div>
       <div>
-        <div class="brand-title">OFFERLENS <span class="mono tag-v">v1.0</span></div>
-        <div class="brand-sub">Clause-by-Clause Student Internship &amp; Remote Contract X-Ray</div>
+        <div class="brand-title">OFFERLENS <span class="mono tag-v">v2.0</span></div>
+        <div class="brand-sub">5-Axis Forensic Contract X-Ray &amp; Student Guardrail Engine</div>
       </div>
     </div>
 
@@ -40,7 +40,7 @@
   </header>
 
   <main class="workspace">
-    <!-- Left Column: Metadata, Input Editor & Interactive Annotated X-Ray -->
+    <!-- Left Column: Offer Inputs, Student Guardrails & Interactive Annotated X-Ray -->
     <section class="panel left-panel">
       <div class="panel-head">
         <div class="mode-tabs" role="tablist">
@@ -50,40 +50,67 @@
         <span class="mono subtle-stat" id="charStats">0 chars scanned</span>
       </div>
 
-      <div class="meta-grid">
-        <label class="field">
-          <span>ROLE / OFFER</span>
-          <input id="roleTitle" type="text" placeholder="e.g. AI Product Intern" />
+      <div class="meta-stack">
+        <label class="field role-field">
+          <span>ROLE / ORGANIZATION</span>
+          <input id="roleTitle" type="text" placeholder="e.g. OpenForge Systems — Workflow Automation Intern" />
         </label>
-        <label class="field">
-          <span>MIN BASE (₹/MO)</span>
-          <input id="stipendMin" type="number" min="0" step="500" />
-        </label>
-        <label class="field">
-          <span>MAX HEADLINE (₹/MO)</span>
-          <input id="stipendMax" type="number" min="0" step="500" />
-        </label>
-        <label class="field">
-          <span>HOURS / WEEK</span>
-          <input id="hoursPerWeek" type="number" min="1" max="80" />
-        </label>
-        <label class="toggle-field">
-          <input id="variableOnly" type="checkbox" />
-          <span>Performance / Variable Only</span>
-        </label>
+        <div class="meta-row-nums">
+          <label class="field">
+            <span>MIN BASE (₹/MO)</span>
+            <input id="stipendMin" type="number" min="0" step="500" />
+          </label>
+          <label class="field">
+            <span>MAX HEADLINE (₹/MO)</span>
+            <input id="stipendMax" type="number" min="0" step="500" />
+          </label>
+          <label class="field">
+            <span>HOURS / WK</span>
+            <input id="hoursPerWeek" type="number" min="1" max="80" />
+          </label>
+          <label class="toggle-field">
+            <input id="variableOnly" type="checkbox" />
+            <span>Variable / Performance Only</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Personalized Student Guardrails Strip -->
+      <div class="guardrail-strip">
+        <div class="guardrail-head">
+          <span class="mono gr-title">STUDENT GUARDRAILS</span>
+          <div class="gr-profiles">
+            <button id="profileSemesterBtn" class="gr-chip active" type="button">College · Post-3 PM</button>
+            <button id="profileBreakBtn" class="gr-chip" type="button">Open Break</button>
+          </div>
+        </div>
+        <div class="guardrail-inputs">
+          <label class="mini-field">
+            <span>MIN ₹/HR</span>
+            <input id="grHourly" type="number" min="0" step="25" value="120" />
+          </label>
+          <label class="mini-field">
+            <span>MAX HRS/WK</span>
+            <input id="grHours" type="number" min="1" max="60" value="15" />
+          </label>
+          <label class="toggle-field compact">
+            <input id="grDaytime" type="checkbox" checked />
+            <span>Block Daytime / Mon–Sat Shifts</span>
+          </label>
+        </div>
       </div>
 
       <!-- Annotated X-Ray View -->
       <div id="xrayView" class="view-pane active">
         <div class="sub-banner">
           <span class="mono">PITCH SNAPSHOT</span>
-          <span class="hint">Contradictions against written terms trigger red alerts automatically.</span>
+          <span class="hint">Promises tested against fine print in real time.</span>
         </div>
         <div id="pitchPreview" class="pitch-box"></div>
 
         <div class="sub-banner">
           <span class="mono">CONTRACT / FINE PRINT EVIDENCE</span>
-          <span class="hint">Click any highlighted clause or right-hand card to inspect risk weight.</span>
+          <span class="hint">Click any highlighted clause or finding card to jump.</span>
         </div>
         <article id="annotatedTerms" class="annotated-doc"></article>
       </div>
@@ -96,12 +123,12 @@
         </label>
         <label class="editor-block grow">
           <span class="mono">WRITTEN AGREEMENT / TERMS / FULL JD</span>
-          <textarea id="termsInput" rows="14" placeholder="Paste the Terms of Service, Agreement PDF text, or full internship description..."></textarea>
+          <textarea id="termsInput" rows="13" placeholder="Paste Terms of Service, Agreement PDF text, or full internship description..."></textarea>
         </label>
       </div>
     </section>
 
-    <!-- Right Column: Score, Verdict, Contradictions, Findings & Action Draft -->
+    <!-- Right Column: Score, 5-Axis Telemetry, Guardrails, Contradictions, Findings & Redline/Reply Drafts -->
     <section class="panel right-panel">
       <div class="verdict-card" id="verdictCard">
         <div class="score-ring">
@@ -112,22 +139,34 @@
           <div id="verdictBadge" class="verdict-badge">ANALYZING</div>
           <div class="kpi-strip">
             <div class="kpi">
-              <span class="kpi-label">GUARANTEED / MO</span>
+              <span class="kpi-label">BASE / MO</span>
               <strong id="kpiGuaranteed" class="mono">₹0</strong>
             </div>
             <div class="kpi">
-              <span class="kpi-label">FLOOR HOURLY</span>
-              <strong id="kpiHourly" class="mono">₹0/hr</strong>
+              <span class="kpi-label">FLOOR / HR</span>
+              <strong id="kpiHourly" class="mono">₹0</strong>
             </div>
             <div class="kpi">
-              <span class="kpi-label">MISMATCHES</span>
+              <span class="kpi-label">ILLUSION</span>
+              <strong id="kpiIllusion" class="mono">0%</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">MISMATCH</span>
               <strong id="kpiContradictions" class="mono">0</strong>
             </div>
-            <div class="kpi">
-              <span class="kpi-label">CRITICAL FLAGS</span>
-              <strong id="kpiCritical" class="mono">0</strong>
-            </div>
           </div>
+        </div>
+      </div>
+
+      <!-- 5-Axis Risk Vector & Guardrail Fit -->
+      <div class="telemetry-grid">
+        <div class="telemetry-card">
+          <h2 class="section-title">5-AXIS FORENSIC PROFILE</h2>
+          <div id="axisBars" class="axis-list"></div>
+        </div>
+        <div class="telemetry-card">
+          <h2 class="section-title">YOUR GUARDRAIL CHECK</h2>
+          <div id="guardrailList" class="gr-check-list"></div>
         </div>
       </div>
 
@@ -154,13 +193,22 @@
 
       <div class="section-block">
         <div class="section-head-row">
-          <h2 class="section-title">READY-TO-SEND RESPONSE DRAFT</h2>
-          <button id="copyDraftBtn" class="mini-btn" type="button">Copy Reply</button>
+          <div class="draft-tabs" role="tablist">
+            <button class="draft-tab active" data-draft="primary" type="button">Recommended Reply</button>
+            <button class="draft-tab" data-draft="clarify" type="button">Clarify</button>
+            <button class="draft-tab" data-draft="redline" type="button">Contract Redlines</button>
+          </div>
+          <button id="copyDraftBtn" class="mini-btn" type="button">Copy</button>
         </div>
         <textarea id="draftOutput" class="draft-box" rows="5"></textarea>
       </div>
     </section>
   </main>
+
+  <footer class="footline mono">
+    <span>OFFERLENS // BUILT SOLO BY NARAIN KARTHI G FOR HACK-MAS '26</span>
+    <span>ZERO-BACKEND · DETERMINISTIC 5-AXIS + GUARDRAIL ENGINE</span>
+  </footer>
 
   <!-- Optional BYO-Key AI Second Opinion Modal -->
   <dialog id="aiDialog" class="modal-dialog">
